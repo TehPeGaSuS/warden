@@ -21,6 +21,11 @@ Not released yet.
   The block follows the account, so grouping or `SET DISPLAY` doesn't avoid
   it. `BLOCK LIST` is numbered and takes a from-to range.
 
+### Fixes:
+* List modes such as extbans are sent in their wrapped form when services
+  rejoin channels after an uplink connection loss (ported from Anope
+  2e600ab9a, anope/anope#635).
+
 Warden 1.0.1
 ============
 
