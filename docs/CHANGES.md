@@ -25,6 +25,12 @@ Not released yet.
 * List modes such as extbans are sent in their wrapped form when services
   rejoin channels after an uplink connection loss (ported from Anope
   2e600ab9a, anope/anope#635).
+* hs_nethost gives accounts made with NickServ SAREGISTER their vhost straight
+  away, as it does for any confirmed account, when confirmation is turned on.
+* A vhost that is set or deleted now takes effect for the account's users on
+  any of its nicks, not only the one using the nick it belongs to. Before,
+  someone identified from another nick (for example a `setifnone` vhost given
+  on `/NS IDENTIFY account password`) only got it at their next login.
 
 Warden 1.0.1
 ============

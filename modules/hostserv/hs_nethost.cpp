@@ -204,8 +204,9 @@ public:
 
 	void OnNickRegister(User *, NickAlias *na, const Warden::string &) override
 	{
-		// With confirmation on, the vhost is set when the account is confirmed.
-		if (Config->GetModule("ns_register").Get<const Warden::string>("registration").equals_ci("none"))
+		// Unconfirmed accounts get theirs when they confirm. This also covers
+		// SAREGISTER, which makes accounts that are already confirmed.
+		if (!na->nc->HasExt("UNCONFIRMED"))
 			SetNetHost(na);
 	}
 

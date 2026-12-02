@@ -43,6 +43,23 @@ class HostServCore final
 		}
 	}
 
+	// The users whose vhost comes from na: those on that nick, and those on
+	// another nick of the account (or none with a vhost) when na is the
+	// account's display nick, as OnUserLogin picks it.
+	static std::vector<User *> UsersOf(const NickAlias *na)
+	{
+		std::vector<User *> out;
+		for (auto *u : na->nc->users)
+		{
+			const auto *cur = NickAlias::Find(u->nick);
+			if (!cur || cur->nc != u->Account() || (cur != na && !cur->HasVHost()))
+				cur = u->AccountNick();
+			if (cur == na)
+				out.push_back(u);
+		}
+		return out;
+	}
+
 public:
 	HostServCore(const Warden::string &modname, const Warden::string &creator) : Module(modname, creator, PSEUDOCLIENT | VENDOR)
 		, applied(this, "hostserv_vhost")
@@ -154,9 +171,7 @@ public:
 	{
 		if (Config->GetModule(this).Get<bool>("activate_on_set", "yes"))
 		{
-			User *u = User::Find(na->nick);
-
-			if (u && u->Account() == na->nc)
+			for (auto *u : UsersOf(na))
 				this->Apply(u, na);
 		}
 	}
@@ -165,9 +180,7 @@ public:
 	{
 		if (Config->GetModule(this).Get<bool>("activate_on_set", "yes"))
 		{
-			User *u = User::Find(na->nick);
-
-			if (u && u->Account() == na->nc)
+			for (auto *u : UsersOf(na))
 			{
 				IRCD->SendVHostDel(u);
 				applied.Unset(u);
