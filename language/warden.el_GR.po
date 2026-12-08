@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 16:09+0100\n"
+"POT-Creation-Date: 2026-12-08 16:40+0100\n"
 "PO-Revision-Date: 2010-09-19 20:34-0400\n"
 "Last-Translator: VisioN <vision@myirc.us>\n"
 "Language-Team: Greek\n"
@@ -818,6 +818,11 @@ msgstr "!group επιλογή [τιμή]"
 #: ../modules/groupserv/groupserv.cpp
 msgid "!group [account [changes]]"
 msgstr "!group [λογαριασμός [αλλαγές]]"
+
+#: ../modules/groupserv/groupserv.cpp
+#
+msgid "!group [account]"
+msgstr "\037!group\037 [\037λογαριασμός\037]"
 
 #: ../modules/groupserv/groupserv.cpp
 msgid "!group [key]"
@@ -5322,8 +5327,9 @@ msgid "Invite you or an optionally specified nick into a channel"
 msgstr "Πρόσκληση εσάς ή ενός προαιρετικού ψευδωνύμου σε ένα κανάλι"
 
 #: ../modules/groupserv/groupserv.cpp
-msgid "Invites an account to the group (needs +i). They are told, or sent a memo if they are offline, and can then JOIN even if the group isn't open."
-msgstr "Προσκαλεί έναν λογαριασμό στην ομάδα (χρειάζεται +i). Ενημερώνεται, ή λαμβάνει memo αν είναι εκτός σύνδεσης, και μπορεί μετά να κάνει JOIN ακόμη κι αν η ομάδα δεν είναι ανοιχτή."
+#
+msgid "Invites an account to the group (needs +i). They are told, or sent a memo if they are offline, and can then JOIN even if the group isn't open. An invitation expires after a while (14 days unless the network set it otherwise); UNINVITE withdraws it."
+msgstr "Προσκαλεί έναν λογαριασμό στην ομάδα (χρειάζεται +i). Ενημερώνεται, ή λαμβάνει memo αν είναι εκτός σύνδεσης, και μπορεί μετά να κάνει JOIN ακόμη κι αν η ομάδα δεν είναι ανοιχτή. Μια πρόσκληση λήγει μετά από λίγο (14 ημέρες, εκτός αν το δίκτυο όρισε άλλο)· το \002UNINVITE\002 την ανακαλεί."
 
 #: ../modules/botserv/bs_kick.cpp
 msgid "Italics kicker"
@@ -7697,8 +7703,8 @@ msgstr "Kicker αντεστραμμένων χρωμάτων"
 msgid "Reverses the effect of the IDENTIFY command, i.e. make you not recognized as the real owner of the nick anymore. If the nick you are using is protected, you have to identify again or your nick will be changed."
 msgstr "Αναιρεί το αποτέλεσμα της εντολής IDENTIFY, δηλαδή δεν θα αναγνωρίζεστε πλέον ως ο πραγματικός κάτοχος του nick. Αν το ψευδώνυμο που χρησιμοποιείτε προστατεύεται, πρέπει να ταυτοποιηθείτε ξανά, αλλιώς το ψευδώνυμό σας θα αλλάξει."
 
-#: ../modules/nickserv/ns_mset.cpp
 #
+#: ../modules/nickserv/ns_mset.cpp
 msgid ""
 "Runs SASET option account parameters for every registered account, e.g. after changing a default in the configuration. Any SASET option can be used except PASSWORD, EMAIL, DISPLAY, RECOVERYKEY and the free-text ones such as URL. Each change goes through the normal SASET command, so it is checked exactly as if you ran it yourself, and you get a summary of the replies instead of one per account.\n"
 "\n"
@@ -9097,6 +9103,11 @@ msgstr "Το διάστημα πρέπει να είναι από %s έως %s, 
 
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
+msgid "The invitation of %s to %s has been removed."
+msgstr "Η πρόσκληση του \002%s\002 στο \002%s\002 αφαιρέθηκε."
+
+#: ../modules/groupserv/groupserv.cpp
+#, c-format
 msgid "The join flags of %s are now +%s."
 msgstr "Τα flags εισόδου του %s είναι τώρα +%s."
 
@@ -9405,6 +9416,11 @@ msgstr "Δεν εκκρεμεί επιβεβαίωση κατοχύρωσης γ
 #, c-format
 msgid "There is no such configuration block %s."
 msgstr "Δεν υπάρχει μπλοκ ρυθμίσεων %s."
+
+#: ../modules/groupserv/groupserv.cpp
+#, c-format
+msgid "There is no such invitation to %s."
+msgstr "Δεν υπάρχει τέτοια πρόσκληση στο \002%s\002."
 
 #: ../modules/chanserv/cs_mode.cpp
 #, c-format
@@ -10230,6 +10246,14 @@ msgstr ""
 msgid "When private is set, the channel will not appear in %s's %s command."
 msgstr "Όταν είναι ενεργό το private, το κανάλι δεν θα εμφανίζεται στην εντολή %s του %s."
 
+#: ../modules/groupserv/groupserv.cpp
+msgid "Withdraw or decline an invitation to a group"
+msgstr "Ανάκληση ή απόρριψη πρόσκλησης σε ομάδα"
+
+#: ../modules/groupserv/groupserv.cpp
+msgid "Withdraws the invitation of an account to the group (needs +i). Without an account, declines your own invitation."
+msgstr "Ανακαλεί την πρόσκληση ενός λογαριασμού στην ομάδα (χρειάζεται +i). Χωρίς λογαριασμό, απορρίπτετε τη δική σας πρόσκληση."
+
 #: ../modules/memoserv/ms_info.cpp
 msgid ""
 "Without a parameter, displays information on the number of memos you have, how many of them are unread, and how many total memos you can receive.\n"
@@ -10720,7 +10744,7 @@ msgstr "Δεν μπορείτε να ζητήσετε vhost: %s"
 #: ../modules/chanserv/cs_set_joinflood.cpp
 #, c-format
 msgid "You may not set mode %c."
-msgstr "Δεν μπορείτε να ορίσετε την κατάσταση \002%c\002."
+msgstr "Δεν μπορείτε να ορίσετε την κατάσταση %c."
 
 #: ../modules/nickserv/ns_suspend.cpp
 msgid "You may not suspend other Services Operators' nicknames."

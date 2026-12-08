@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 16:09+0100\n"
+"POT-Creation-Date: 2026-12-08 16:40+0100\n"
 "PO-Revision-Date: 2026-08-25 16:14+0100\n"
 "Last-Translator: Sadie Powell <sadie@sadiepowell.dev>\n"
 "Language-Team: English\n"
@@ -815,6 +815,10 @@ msgstr ""
 
 #: ../modules/groupserv/groupserv.cpp
 msgid "!group [account [changes]]"
+msgstr ""
+
+#: ../modules/groupserv/groupserv.cpp
+msgid "!group [account]"
 msgstr ""
 
 #: ../modules/groupserv/groupserv.cpp
@@ -5158,7 +5162,7 @@ msgid "Invite you or an optionally specified nick into a channel"
 msgstr ""
 
 #: ../modules/groupserv/groupserv.cpp
-msgid "Invites an account to the group (needs +i). They are told, or sent a memo if they are offline, and can then JOIN even if the group isn't open."
+msgid "Invites an account to the group (needs +i). They are told, or sent a memo if they are offline, and can then JOIN even if the group isn't open. An invitation expires after a while (14 days unless the network set it otherwise); UNINVITE withdraws it."
 msgstr ""
 
 #: ../modules/botserv/bs_kick.cpp
@@ -8661,6 +8665,11 @@ msgstr ""
 
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
+msgid "The invitation of %s to %s has been removed."
+msgstr ""
+
+#: ../modules/groupserv/groupserv.cpp
+#, c-format
 msgid "The join flags of %s are now +%s."
 msgstr ""
 
@@ -8968,6 +8977,11 @@ msgstr ""
 #: ../modules/operserv/os_config.cpp
 #, c-format
 msgid "There is no such configuration block %s."
+msgstr ""
+
+#: ../modules/groupserv/groupserv.cpp
+#, c-format
+msgid "There is no such invitation to %s."
 msgstr ""
 
 #: ../modules/chanserv/cs_mode.cpp
@@ -9754,6 +9768,14 @@ msgstr ""
 #: ../modules/chanserv/cs_list.cpp
 #, c-format
 msgid "When private is set, the channel will not appear in %s's %s command."
+msgstr ""
+
+#: ../modules/groupserv/groupserv.cpp
+msgid "Withdraw or decline an invitation to a group"
+msgstr ""
+
+#: ../modules/groupserv/groupserv.cpp
+msgid "Withdraws the invitation of an account to the group (needs +i). Without an account, declines your own invitation."
 msgstr ""
 
 #: ../modules/memoserv/ms_info.cpp

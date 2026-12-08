@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 16:09+0100\n"
+"POT-Creation-Date: 2026-12-08 16:40+0100\n"
 "PO-Revision-Date: 2014-02-24 20:45+0100\n"
 "Last-Translator: Isaac Fontal <i_fontal@hotmail.com>\n"
 "Language-Team: Spanish\n"
@@ -820,6 +820,11 @@ msgstr "!group opción [valor]"
 #: ../modules/groupserv/groupserv.cpp
 msgid "!group [account [changes]]"
 msgstr "!group [cuenta [cambios]]"
+
+#: ../modules/groupserv/groupserv.cpp
+#
+msgid "!group [account]"
+msgstr "\037!group\037 [\037cuenta\037]"
 
 #: ../modules/groupserv/groupserv.cpp
 msgid "!group [key]"
@@ -5324,8 +5329,9 @@ msgid "Invite you or an optionally specified nick into a channel"
 msgstr "Invitarte a ti u opcionalmente al nick especificado a un canal"
 
 #: ../modules/groupserv/groupserv.cpp
-msgid "Invites an account to the group (needs +i). They are told, or sent a memo if they are offline, and can then JOIN even if the group isn't open."
-msgstr "Invita a una cuenta al grupo (necesita +i). Se le avisa, o se le envía un memo si no está conectada, y entonces puede hacer JOIN aunque el grupo no esté abierto."
+#
+msgid "Invites an account to the group (needs +i). They are told, or sent a memo if they are offline, and can then JOIN even if the group isn't open. An invitation expires after a while (14 days unless the network set it otherwise); UNINVITE withdraws it."
+msgstr "Invita a una cuenta al grupo (necesita +i). Se le avisa, o se le envía un memo si no está conectada, y entonces puede hacer JOIN aunque el grupo no esté abierto. Una invitación caduca pasado un tiempo (14 días salvo que la red indique otra cosa); \002UNINVITE\002 la retira."
 
 #: ../modules/botserv/bs_kick.cpp
 msgid "Italics kicker"
@@ -7699,8 +7705,8 @@ msgstr "Kick por fondos"
 msgid "Reverses the effect of the IDENTIFY command, i.e. make you not recognized as the real owner of the nick anymore. If the nick you are using is protected, you have to identify again or your nick will be changed."
 msgstr "Revierte el efecto del comando IDENTIFY, es decir, hace que ya no seas reconocido como el propietario real del nick. Si el nick que estás usando está protegido, tendrás que identificarte de nuevo o tu nick será cambiado."
 
-#: ../modules/nickserv/ns_mset.cpp
 #
+#: ../modules/nickserv/ns_mset.cpp
 msgid ""
 "Runs SASET option account parameters for every registered account, e.g. after changing a default in the configuration. Any SASET option can be used except PASSWORD, EMAIL, DISPLAY, RECOVERYKEY and the free-text ones such as URL. Each change goes through the normal SASET command, so it is checked exactly as if you ran it yourself, and you get a summary of the replies instead of one per account.\n"
 "\n"
@@ -9092,6 +9098,11 @@ msgstr "El intervalo debe estar entre %s y %s, por ejemplo 30s o 2m."
 
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
+msgid "The invitation of %s to %s has been removed."
+msgstr "Se ha retirado la invitación de \002%s\002 a \002%s\002."
+
+#: ../modules/groupserv/groupserv.cpp
+#, c-format
 msgid "The join flags of %s are now +%s."
 msgstr "Las flags de entrada de %s son ahora +%s."
 
@@ -9400,6 +9411,11 @@ msgstr "No hay ninguna confirmación de registro pendiente para %s."
 #, c-format
 msgid "There is no such configuration block %s."
 msgstr "No existe el bloque de configuración %s."
+
+#: ../modules/groupserv/groupserv.cpp
+#, c-format
+msgid "There is no such invitation to %s."
+msgstr "No existe esa invitación a \002%s\002."
 
 #: ../modules/chanserv/cs_mode.cpp
 #, c-format
@@ -10225,6 +10241,14 @@ msgstr ""
 msgid "When private is set, the channel will not appear in %s's %s command."
 msgstr "Cuando la privacidad está activada, el canal no aparecerá en el comando %s's %s."
 
+#: ../modules/groupserv/groupserv.cpp
+msgid "Withdraw or decline an invitation to a group"
+msgstr "Retirar o rechazar una invitación a un grupo"
+
+#: ../modules/groupserv/groupserv.cpp
+msgid "Withdraws the invitation of an account to the group (needs +i). Without an account, declines your own invitation."
+msgstr "Retira la invitación de una cuenta al grupo (requiere +i). Sin cuenta, rechaza su propia invitación."
+
 #: ../modules/memoserv/ms_info.cpp
 msgid ""
 "Without a parameter, displays information on the number of memos you have, how many of them are unread, and how many total memos you can receive.\n"
@@ -10715,7 +10739,7 @@ msgstr "No puedes solicitar vhosts: %s"
 #: ../modules/chanserv/cs_set_joinflood.cpp
 #, c-format
 msgid "You may not set mode %c."
-msgstr "No puede establecer el modo \002%c\002."
+msgstr "No puede establecer el modo %c."
 
 #: ../modules/nickserv/ns_suspend.cpp
 msgid "You may not suspend other Services Operators' nicknames."

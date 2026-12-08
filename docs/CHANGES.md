@@ -56,6 +56,10 @@ Not released yet.
 * Channel expiry notices are sent by memo when `nickserv:expire` is 0.
 * Weekly chanstats no longer reset several times in the week when daylight
   saving time starts.
+* GroupServ invitations expire after `inviteexpire` (14 days by default), and
+  the new `GroupServ UNINVITE !group [account]` withdraws one, or declines your
+  own. Add its command line from the example `groupserv.conf`. Invitation memos
+  come from the inviter and follow MemoServ's ignore lists and memo limits.
 * `MemoServ SEND !group` only works for members who receive the group's
   memos (`+m`, not `+b`).
 * `NickServ MSET` refuses `RECOVERYKEY`, which would have removed every

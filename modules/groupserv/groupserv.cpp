@@ -44,7 +44,7 @@ struct Group final
 	bool open = false, pub = false, acsnolimit = false, regnolimit = false, neverop = false;
 	time_t registered = 0;
 	std::vector<Member> members;
-	std::set<NickCore *> invited;
+	std::map<NickCore *, time_t> invited; // Account and when it was invited.
 
 	Group() : Serializable(GROUP_TYPE) { }
 	~Group() override;
@@ -84,6 +84,31 @@ struct Group final
 
 static Warden::map<Group *> Groups;
 
+// How long an invitation stays open (groupserv:inviteexpire); 0 is forever.
+static time_t invite_expire = 0;
+
+// Drops invitations older than inviteexpire. Returns true if any went.
+static bool ExpireInvites(Group *g)
+{
+	if (!invite_expire)
+		return false;
+
+	auto removed = false;
+	for (auto it = g->invited.begin(); it != g->invited.end(); )
+	{
+		if (it->second + invite_expire <= Warden::CurTime)
+		{
+			it = g->invited.erase(it);
+			removed = true;
+		}
+		else
+			++it;
+	}
+	if (removed)
+		g->QueueUpdate();
+	return removed;
+}
+
 Group::~Group()
 {
 	// Only our own entry: a duplicate loaded from the database shares the
@@ -122,8 +147,8 @@ struct GroupType final
 		data.Store("members", members.str());
 
 		std::stringstream invited;
-		for (auto *nc : g->invited)
-			invited << nc->GetId() << " ";
+		for (const auto &[nc, when] : g->invited)
+			invited << nc->GetId() << ":" << when << " ";
 		data.Store("invited", invited.str());
 	}
 
@@ -182,9 +207,15 @@ struct GroupType final
 
 		g->invited.clear();
 		spacesepstream invited(data.Load("invited"));
-		for (Warden::string id; invited.GetToken(id); )
+		for (Warden::string token; invited.GetToken(token); )
+		{
+			// id:time; older databases have just the id.
+			const auto colon = token.find(':');
+			const auto id = token.substr(0, colon);
+			const auto when = colon == Warden::string::npos ? Warden::CurTime : Warden::Convert<time_t>(token.substr(colon + 1), Warden::CurTime);
 			if (auto *nc = NickCore::FindId(Warden::Convert<uint64_t>(id, 0)))
-				g->invited.insert(nc);
+				g->invited[nc] = when;
+		}
 
 		return g;
 	}
@@ -728,6 +759,7 @@ public:
 		}
 
 		auto *nc = source.GetAccount();
+		ExpireInvites(g);
 		const auto invited = g->invited.count(nc) > 0;
 		if (g->Has(nc, 'b'))
 		{
@@ -810,6 +842,7 @@ public:
 			source.Reply(_("\002%s\002 is already a member of \002%s\002."), nc->display.c_str(), g->name.c_str());
 			return;
 		}
+		ExpireInvites(g);
 		if (g->invited.count(nc))
 		{
 			source.Reply(_("\002%s\002 has already been invited to \002%s\002."), nc->display.c_str(), g->name.c_str());
@@ -823,7 +856,8 @@ public:
 			return;
 		}
 
-		g->invited.insert(nc);
+		g->invited[nc] = Warden::CurTime;
+		g->QueueUpdate();
 		Log(LOG_COMMAND, source, this) << "to invite " << nc->display << " to " << g->name;
 		source.Reply(_("\002%s\002 has been invited to \002%s\002."), nc->display.c_str(), g->name.c_str());
 
@@ -838,7 +872,9 @@ public:
 		if (!told && MemoServ::service)
 		{
 			const auto text = Warden::Format(Language::Translate(nc, _("%s invited you to the group %s. To join it, type %s.")), source.GetNick().c_str(), g->name.c_str(), joincmd.c_str());
-			MemoServ::service->Send(source.service->nick, nc->display, text, true);
+			// From the inviter, not forced, so their ignore list and a full
+			// memo box apply as to any memo.
+			MemoServ::service->Send(source.GetNick(), nc->display, text, false);
 		}
 	}
 
@@ -846,7 +882,67 @@ public:
 	{
 		this->SendSyntax(source);
 		source.Reply(" ");
-		source.Reply(_("Invites an account to the group (needs +i). They are told, or sent a memo if they are offline, and can then \002JOIN\002 even if the group isn't open."));
+		source.Reply(_("Invites an account to the group (needs +i). They are told, or sent a memo if they are offline, and can then \002JOIN\002 even if the group isn't open. An invitation expires after a while (14 days unless the network set it otherwise); \002UNINVITE\002 withdraws it."));
+		return true;
+	}
+};
+
+class CommandGSUninvite final
+	: public Command
+{
+public:
+	CommandGSUninvite(Module *creator) : Command(creator, "groupserv/uninvite", 1, 2)
+	{
+		this->SetDesc(_("Withdraw or decline an invitation to a group"));
+		this->SetSyntax(_("\037!group\037 [\037account\037]"));
+	}
+
+	void Execute(CommandSource &source, const std::vector<Warden::string> &params) override
+	{
+		auto *g = FindGroup(source, params[0]);
+		if (!g)
+			return;
+		if (Warden::ReadOnly)
+		{
+			source.Reply(READ_ONLY_MODE);
+			return;
+		}
+
+		// Without an account, decline your own invitation.
+		auto *nc = source.GetAccount();
+		if (params.size() > 1)
+		{
+			auto *na = NickAlias::Find(params[1]);
+			if (!na)
+			{
+				source.Reply(NICK_X_NOT_REGISTERED, params[1].c_str());
+				return;
+			}
+			if (na->nc != nc && !g->Has(nc, 'i'))
+			{
+				source.Reply(ACCESS_DENIED);
+				return;
+			}
+			nc = na->nc;
+		}
+
+		ExpireInvites(g);
+		if (!nc || !g->invited.erase(nc))
+		{
+			source.Reply(_("There is no such invitation to \002%s\002."), g->name.c_str());
+			return;
+		}
+
+		g->QueueUpdate();
+		Log(LOG_COMMAND, source, this) << "to remove the invitation of " << nc->display << " to " << g->name;
+		source.Reply(_("The invitation of \002%s\002 to \002%s\002 has been removed."), nc->display.c_str(), g->name.c_str());
+	}
+
+	bool OnHelp(CommandSource &source, const Warden::string &) override
+	{
+		this->SendSyntax(source);
+		source.Reply(" ");
+		source.Reply(_("Withdraws the invitation of an account to the group (needs +i). Without an account, declines your own invitation."));
 		return true;
 	}
 };
@@ -1403,6 +1499,7 @@ class GroupServCore final
 	CommandGSFFlags commandgsfflags;
 	CommandGSJoin commandgsjoin;
 	CommandGSInvite commandgsinvite;
+	CommandGSUninvite commandgsuninvite;
 	CommandGSInfo commandgsinfo;
 	CommandGSList commandgslist;
 	CommandGSListChans commandgslistchans;
@@ -1417,7 +1514,7 @@ public:
 		: Module(modname, creator, PSEUDOCLIENT | VENDOR)
 		, commandgsregister(this), commandgsdrop(this), commandgsfdrop(this)
 		, commandgsflags(this), commandgsfflags(this), commandgsjoin(this)
-		, commandgsinvite(this), commandgsinfo(this), commandgslist(this)
+		, commandgsinvite(this), commandgsuninvite(this), commandgsinfo(this), commandgslist(this)
 		, commandgslistchans(this), commandgsset(this)
 		, commandgsvhost(this), commandcssetgrouponly(this), grouponly(this, GROUPONLY_EXT)
 	{
@@ -1431,6 +1528,8 @@ public:
 
 	void OnReload(Configuration::Conf &conf) override
 	{
+		invite_expire = conf.GetModule(this).Get<time_t>("inviteexpire", "14d");
+
 		const auto &gsnick = conf.GetModule(this).Get<const Warden::string>("client");
 		if (gsnick.empty())
 			throw ConfigException(Module::name + ": <client> must be defined");
