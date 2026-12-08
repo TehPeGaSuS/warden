@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 01:09+0100\n"
+"POT-Creation-Date: 2026-12-08 15:57+0100\n"
 "PO-Revision-Date: 2010-09-19 20:34-0400\n"
 "Last-Translator: VisioN <vision@myirc.us>\n"
 "Language-Team: Greek\n"
@@ -4972,6 +4972,11 @@ msgstr "Bot λίστα:"
 
 #: ../modules/operserv/os_forbid.cpp
 #, c-format
+msgid "Forbid on %s can not be changed as it is from a file."
+msgstr "Η απαγόρευση για το %s δεν μπορεί να αλλάξει, επειδή προέρχεται από αρχείο."
+
+#: ../modules/operserv/os_forbid.cpp
+#, c-format
 msgid "Forbid on %s can not be removed as it is from a file."
 msgstr "Η απαγόρευση για το %s δεν μπορεί να αφαιρεθεί καθώς προέρχεται από αρχείο."
 
@@ -5205,8 +5210,9 @@ msgid "IP %s does not exist for %s."
 msgstr "Η IP %s δεν υπάρχει για το %s."
 
 #: ../modules/operserv/os_forceid.cpp
-msgid "Identifies an online user to the registered nick they are using, without asking for its password, e.g. for a user who can't log in. The user is told it was done by a services operator. Suspended nicks and registrations that are not confirmed yet are refused."
-msgstr "Ταυτοποιεί έναν συνδεδεμένο χρήστη στο καταχωρημένο ψευδώνυμο που χρησιμοποιεί, χωρίς να ζητά τον κωδικό του, π.χ. για έναν χρήστη που δεν μπορεί να συνδεθεί. Ο χρήστης ενημερώνεται ότι το έκανε ένας χειριστής υπηρεσιών. Τα ψευδώνυμα σε αναστολή και οι εγγραφές που δεν έχουν επιβεβαιωθεί ακόμα απορρίπτονται."
+#
+msgid "Identifies an online user to the registered nick they are using, without asking for its password, e.g. for a user who can't log in. The user is told it was done by a services operator. Suspended nicks and registrations that are not confirmed yet are refused, and so are services operators' accounts unless you are a SUPERADMIN."
+msgstr "Ταυτοποιεί έναν συνδεδεμένο χρήστη στο καταχωρημένο ψευδώνυμο που χρησιμοποιεί, χωρίς να ζητά τον κωδικό του, π.χ. για έναν χρήστη που δεν μπορεί να συνδεθεί. Ο χρήστης ενημερώνεται ότι το έκανε ένας χειριστής υπηρεσιών. Τα ψευδώνυμα σε αναστολή και οι εγγραφές που δεν έχουν επιβεβαιωθεί ακόμα απορρίπτονται. Απορρίπτονται επίσης οι λογαριασμοί χειριστών υπηρεσιών, εκτός αν είστε SUPERADMIN."
 
 #: ../modules/operserv/os_forceid.cpp
 msgid "Identify a user to their nick without a password"
@@ -10691,6 +10697,11 @@ msgstr "Δεν μπορείτε να διαγράψετε το %s, επειδ�
 msgid "You may not drop other Services Operators' nicknames."
 msgstr "Δεν μπορείτε να διαγράψετε ψευδώνυμα άλλων Χειριστών Υπηρεσιών."
 
+#
+#: ../modules/operserv/os_forceid.cpp
+msgid "You may not identify someone to the account of a Services Operator."
+msgstr "Δεν μπορείτε να ταυτοποιήσετε κάποιον στον λογαριασμό ενός Services Operator."
+
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
 msgid "You may not remove the last founder of %s."
@@ -12376,10 +12387,6 @@ msgstr "{number}: {topic} -- ορίστηκε από {by} στις {set}"
 
 #~ msgid "You have 1 new memo."
 #~ msgstr "Έχεις 1 νέο μήνυμα."
-
-#, fuzzy
-#~ msgid "You may not get the password of other Services Operators."
-#~ msgstr "Δεν μπορείτε να κάνετε Logout τον %s επειδή είναι Services Operator."
 
 #, fuzzy
 #~ msgid "You may view but not modify the access list of other Services Operators."

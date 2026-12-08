@@ -693,10 +693,9 @@ Warden::string PostgreSQLService::BuildQuery(const Query &q)
 		real_query.push_back(!in_string && chr == '`' ? '"' : chr);
 	}
 
-	for (const auto &[name, value] : q.parameters)
-		real_query = real_query.replace_all_cs("@" + name + "@", (value.escape ? ("'" + this->Escape(value.data) + "'") : value.data));
-
-	return real_query;
+	return q.Substitute(real_query, [this](const Warden::string &data) {
+		return "'" + this->Escape(data) + "'";
+	});
 }
 
 Warden::string PostgreSQLService::FromUnixtime(time_t t)

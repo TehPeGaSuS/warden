@@ -107,6 +107,44 @@ namespace SQL
 			this->parameters[key].data = str.value();
 			this->parameters[key].escape = escape;
 		}
+
+		/** Puts the parameters into query in one pass over it, so a value that
+		 * contains another @name@ is never substituted again (which would let
+		 * its quotes end the first value's string literal).
+		 * @param query The query text, which may differ from this->query.
+		 * @param escape Turns a value into a quoted SQL string literal.
+		 */
+		template<typename F> Warden::string Substitute(const Warden::string &query, F &&escape) const
+		{
+			Warden::string out;
+			size_t pos = 0;
+			while (pos < query.length())
+			{
+				const auto start = query.find('@', pos);
+				if (start == Warden::string::npos)
+					break;
+
+				const auto end = query.find('@', start + 1);
+				if (end == Warden::string::npos)
+					break;
+
+				auto it = this->parameters.find(query.substr(start + 1, end - start - 1));
+				if (it == this->parameters.end())
+				{
+					// Not a parameter: keep the first '@' and look again from
+					// the second, which may start one.
+					out.append(query.substr(pos, end - pos));
+					pos = end;
+					continue;
+				}
+
+				out.append(query.substr(pos, start - pos));
+				out.append(it->second.escape ? escape(it->second.data) : it->second.data);
+				pos = end + 1;
+			}
+			out.append(query.substr(pos));
+			return out;
+		}
 	};
 
 	/** A result from a SQL query

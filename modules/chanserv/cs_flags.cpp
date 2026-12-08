@@ -788,9 +788,15 @@ class CSFlags final
 	FlagsAccessProvider accessprovider;
 	CommandCSFlags commandcsflags;
 
+	// Set on a channel once the one-time upgrade below has run for it (or it
+	// was registered after it), so a founder who later removes the flag
+	// doesn't get it back at every restart. A flag added later needs a
+	// new name here, so the upgrade runs once more for it.
+	SerializableExtensibleItem<bool> flags_upgraded;
+
 public:
 	CSFlags(const Warden::string &modname, const Warden::string &creator) : Module(modname, creator, VENDOR),
-		accessprovider(this), commandcsflags(this)
+		accessprovider(this), commandcsflags(this), flags_upgraded(this, "CS_FLAGS_UPGRADED")
 	{
 		this->SetPermanent(true);
 
@@ -816,6 +822,9 @@ public:
 
 			for (const auto &[_, ci] : *RegisteredChannelList)
 			{
+				if (flags_upgraded.HasExt(ci))
+					continue;
+
 				for (unsigned i = 0; i < ci->GetAccessCount(); ++i)
 				{
 					auto *access = ci->GetAccess(i);
@@ -844,8 +853,23 @@ public:
 			}
 		}
 
+		for (const auto &[_, ci] : *RegisteredChannelList)
+		{
+			if (!flags_upgraded.HasExt(ci))
+			{
+				flags_upgraded.Set(ci, true);
+				ci->QueueUpdate();
+			}
+		}
+
 		if (upgraded)
 			Log(this) << "Gave the flags of newer privileges to " << upgraded << " access entries that already had the rest of their template";
+	}
+
+	void OnChanRegistered(ChannelInfo *ci) override
+	{
+		// Made with the current templates: nothing to upgrade.
+		flags_upgraded.Set(ci, true);
 	}
 
 	void OnReload(Configuration::Conf &conf) override

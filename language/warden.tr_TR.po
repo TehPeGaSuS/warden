@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 01:09+0100\n"
+"POT-Creation-Date: 2026-12-08 15:57+0100\n"
 "PO-Revision-Date: 2025-10-21 11:42+0100\n"
 "Last-Translator: CaPaCuL <capacul@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -4973,6 +4973,11 @@ msgstr "Yasak listesi:"
 
 #: ../modules/operserv/os_forbid.cpp
 #, c-format
+msgid "Forbid on %s can not be changed as it is from a file."
+msgstr "%s üzerindeki yasak bir dosyadan geldiği için değiştirilemez."
+
+#: ../modules/operserv/os_forbid.cpp
+#, c-format
 msgid "Forbid on %s can not be removed as it is from a file."
 msgstr "%s üzerindeki yasak bir dosyadan geldiği için kaldırılamaz."
 
@@ -5206,8 +5211,9 @@ msgid "IP %s does not exist for %s."
 msgstr "%s IP adresi %s için mevcut değil."
 
 #: ../modules/operserv/os_forceid.cpp
-msgid "Identifies an online user to the registered nick they are using, without asking for its password, e.g. for a user who can't log in. The user is told it was done by a services operator. Suspended nicks and registrations that are not confirmed yet are refused."
-msgstr "Çevrimiçi bir kullanıcıyı, kullandığı kayıtlı rumuza şifresini sormadan tanımlar; örneğin giriş yapamayan bir kullanıcı için. Kullanıcıya bunu bir servis operatörünün yaptığı söylenir. Askıya alınmış rumuzlar ve henüz onaylanmamış kayıtlar reddedilir."
+#
+msgid "Identifies an online user to the registered nick they are using, without asking for its password, e.g. for a user who can't log in. The user is told it was done by a services operator. Suspended nicks and registrations that are not confirmed yet are refused, and so are services operators' accounts unless you are a SUPERADMIN."
+msgstr "Çevrimiçi bir kullanıcıyı, kullandığı kayıtlı rumuza şifresini sormadan tanımlar; örneğin giriş yapamayan bir kullanıcı için. Kullanıcıya bunu bir servis operatörünün yaptığı söylenir. Askıya alınmış rumuzlar ve henüz onaylanmamış kayıtlar reddedilir. Servis operatörlerinin hesapları da reddedilir; SUPERADMIN iseniz hariç."
 
 #: ../modules/operserv/os_forceid.cpp
 msgid "Identify a user to their nick without a password"
@@ -10689,6 +10695,11 @@ msgstr "Hesabın görüntülenen rumuzu olduğu için %s rumuzunu droplayamazs
 #: ../modules/nickserv/ns_drop.cpp
 msgid "You may not drop other Services Operators' nicknames."
 msgstr "Diğer Servis Operatörlerinin rumuzlarını düşüremezsiniz."
+
+#
+#: ../modules/operserv/os_forceid.cpp
+msgid "You may not identify someone to the account of a Services Operator."
+msgstr "Kimseyi bir Servis Operatörünün hesabıyla tanıtamazsınız."
 
 #: ../modules/groupserv/groupserv.cpp
 #, c-format

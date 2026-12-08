@@ -532,6 +532,14 @@ public:
 			}
 
 			auto *d = OperServ::forbid_service->FindForbidExact(entry, ftype);
+			if (d && d->immutable)
+			{
+				// Changing it (e.g. giving it an expiry) would let it expire
+				// and be deleted while the file list still points to it.
+				source.Reply(_("Forbid on %s can not be changed as it is from a file."), entry.c_str());
+				return;
+			}
+
 			bool created = false;
 			if (d == NULL)
 			{

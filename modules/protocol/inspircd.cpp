@@ -785,8 +785,17 @@ namespace InspIRCdExtBan
 
 		ChannelMode *Wrap(Warden::string &param) override
 		{
+			// An inverted extban keeps its '!' at the front of the value
+			// (see Unwrap); it goes back in front of the name.
+			Warden::string invert;
+			if (!param.empty() && param[0] == '!')
+			{
+				invert = "!";
+				param.erase(0, 1);
+			}
+
 			auto xbprefix = named_extbans || !xbchar ? xbname : Warden::string(xbchar);
-			param = xbprefix + ":" + param;
+			param = invert + xbprefix + ":" + param;
 			return ChannelModeVirtual<ChannelModeList>::Wrap(param);
 		}
 
@@ -804,7 +813,9 @@ namespace InspIRCdExtBan
 			if (name.length() == 1 ? name[0] != xbchar : name != xbname)
 				return cm;
 
-			param = value;
+			// Keep the inversion, or re-sending the entry (e.g. after a
+			// relink) would turn !account:foo into account:foo.
+			param = inverted ? "!" + value : value;
 			return this;
 		}
 	};

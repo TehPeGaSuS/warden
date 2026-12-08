@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 01:09+0100\n"
+"POT-Creation-Date: 2026-12-08 15:57+0100\n"
 "PO-Revision-Date: 2026-10-22 19:40+0500\n"
 "Last-Translator: buzgbuzg@mail.ru\n"
 "Language-Team: Russian bugz irccity.ru\n"
@@ -4989,6 +4989,11 @@ msgstr "Список запретов:"
 
 #: ../modules/operserv/os_forbid.cpp
 #, c-format
+msgid "Forbid on %s can not be changed as it is from a file."
+msgstr "Запрет на %s нельзя изменить, так как он загружен из файла."
+
+#: ../modules/operserv/os_forbid.cpp
+#, c-format
 msgid "Forbid on %s can not be removed as it is from a file."
 msgstr "Запрет на %s не может быть удален, так как он из файла."
 
@@ -5222,8 +5227,9 @@ msgid "IP %s does not exist for %s."
 msgstr "IP %s не существует для %s."
 
 #: ../modules/operserv/os_forceid.cpp
-msgid "Identifies an online user to the registered nick they are using, without asking for its password, e.g. for a user who can't log in. The user is told it was done by a services operator. Suspended nicks and registrations that are not confirmed yet are refused."
-msgstr "Идентифицирует пользователя в сети на зарегистрированном нике, который он использует, не спрашивая пароль, например для пользователя, который не может войти. Пользователю сообщается, что это сделал оператор сервисов. Замороженные ники и ещё не подтверждённые регистрации отклоняются."
+#
+msgid "Identifies an online user to the registered nick they are using, without asking for its password, e.g. for a user who can't log in. The user is told it was done by a services operator. Suspended nicks and registrations that are not confirmed yet are refused, and so are services operators' accounts unless you are a SUPERADMIN."
+msgstr "Идентифицирует пользователя в сети на зарегистрированном нике, который он использует, не спрашивая пароль, например для пользователя, который не может войти. Пользователю сообщается, что это сделал оператор сервисов. Замороженные ники и ещё не подтверждённые регистрации отклоняются. Учётные записи операторов сервисов тоже отклоняются, если вы не SUPERADMIN."
 
 #: ../modules/operserv/os_forceid.cpp
 msgid "Identify a user to their nick without a password"
@@ -10707,6 +10713,11 @@ msgstr "Вы не можете удалить %s, так как это отоб�
 #: ../modules/nickserv/ns_drop.cpp
 msgid "You may not drop other Services Operators' nicknames."
 msgstr "Вы не можете удалить ники других операторов сервисов."
+
+#
+#: ../modules/operserv/os_forceid.cpp
+msgid "You may not identify someone to the account of a Services Operator."
+msgstr "Вы не можете идентифицировать кого-либо в учётной записи оператора сервисов."
 
 #: ../modules/groupserv/groupserv.cpp
 #, c-format

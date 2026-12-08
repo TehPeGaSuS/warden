@@ -114,8 +114,9 @@ public:
 
 	}
 
-	void OnNickIdentify(User *u) override
+	void OnUserLogin(User *u) override
 	{
+		// Any login, not only IDENTIFY (SASL, certificates, ...).
 		loggedout.Unset(u);
 	}
 };

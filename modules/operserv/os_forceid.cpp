@@ -64,6 +64,15 @@ public:
 			return;
 		}
 
+		// Logging someone in to an oper account would hand them its
+		// privileges, so only a SUPERADMIN may do that.
+		auto *su = source.GetUser();
+		if (na->nc->IsServicesOper() && !(su && su->super_admin))
+		{
+			source.Reply(_("You may not identify someone to the account of a Services Operator."));
+			return;
+		}
+
 		if (u->Account() == na->nc)
 		{
 			source.Reply(_("\002%s\002 is already identified to \002%s\002."), u->nick.c_str(), na->nc->display.c_str());
@@ -85,7 +94,8 @@ public:
 			"using, without asking for its password, e.g. for a user who "
 			"can't log in. The user is told it was done by a services "
 			"operator. Suspended nicks and registrations that are not "
-			"confirmed yet are refused."
+			"confirmed yet are refused, and so are services operators' "
+			"accounts unless you are a SUPERADMIN."
 		));
 		return true;
 	}

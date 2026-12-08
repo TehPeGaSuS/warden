@@ -31,6 +31,34 @@ Not released yet.
   any of its nicks, not only the one using the nick it belongs to. Before,
   someone identified from another nick (for example a `setifnone` vhost given
   on `/NS IDENTIFY account password`) only got it at their next login.
+* Wrapped replies no longer lose a character per formatting code (such as
+  bold) carried over onto the next line (anope/anope#637). A full colour code
+  such as `\x0304,05` no longer swallows the character after it, and a hex
+  colour code is no longer repeated in the output. A word longer than the line
+  no longer loses the character where it is cut, and formatting opened in it
+  carries on to the next line.
+* SQL (MySQL, PostgreSQL, SQLite): query parameters are filled in with a single
+  pass, so a value containing another parameter's `@name@` can no longer have
+  that value put inside it and break out of its quotes.
+* `OperServ FORCEID` refuses to identify someone to a services operator's
+  account unless the oper using it is a SUPERADMIN.
+* `OperServ FORBID ADD` refuses to change a forbid loaded from a file. Giving
+  one an expiry let it be deleted while the file list still used it, which
+  crashed the next `OperServ RELOAD`.
+* InspIRCd: an inverted extban such as `!account:foo` keeps its `!` when
+  services send it again (for example after a relink).
+* `ChanServ FLAGS` adds a newer privilege's flag (AUTOLIMIT) to old entries
+  only once per channel, so a founder who removes it later doesn't get it back
+  at every restart.
+* `HostServ REQUEST` no longer resets the `HostServ VALIDATE` cooldown, and
+  with `memooper` it follows MemoServ's `senddelay` like any memo.
+* `HostServ DEL` and other vhost removals clear the vhost services keep for
+  online users, so later checks don't use the old one.
+* A recovery key typed with a lowercase `wrd-` prefix is accepted.
+* Logging in by any means (SASL, certificate) after `NickServ LOGOUT` turns
+  certificate auto-login back on, as IDENTIFY already did.
+* The capabilities of an old uplink are forgotten on disconnect, so extbans
+  are sent in the form the new uplink supports.
 
 Warden 1.0.1
 ============

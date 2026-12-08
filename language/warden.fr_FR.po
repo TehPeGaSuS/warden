@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 01:09+0100\n"
+"POT-Creation-Date: 2026-12-08 15:57+0100\n"
 "PO-Revision-Date: 2024-11-25 01:32+0000\n"
 "Last-Translator: Val Lorentz <progval+git@progval.net>\n"
 "Language-Team: French\n"
@@ -4975,6 +4975,11 @@ msgstr "Liste des interdit(e)s :"
 
 #: ../modules/operserv/os_forbid.cpp
 #, c-format
+msgid "Forbid on %s can not be changed as it is from a file."
+msgstr "L'interdiction de %s ne peut pas être modifiée car elle provient d'un fichier."
+
+#: ../modules/operserv/os_forbid.cpp
+#, c-format
 msgid "Forbid on %s can not be removed as it is from a file."
 msgstr "L'interdiction sur %s ne peut pas être supprimée car elle provient d'un fichier."
 
@@ -5208,8 +5213,9 @@ msgid "IP %s does not exist for %s."
 msgstr "L'adresse IP %s n'existe pas pour %s."
 
 #: ../modules/operserv/os_forceid.cpp
-msgid "Identifies an online user to the registered nick they are using, without asking for its password, e.g. for a user who can't log in. The user is told it was done by a services operator. Suspended nicks and registrations that are not confirmed yet are refused."
-msgstr "Identifie un utilisateur connecté sur le pseudo enregistré qu'il utilise, sans demander son mot de passe, par ex. pour un utilisateur qui n'arrive pas à se connecter. L'utilisateur est informé que c'est un opérateur des services qui l'a fait. Les pseudos suspendus et les enregistrements pas encore confirmés sont refusés."
+#
+msgid "Identifies an online user to the registered nick they are using, without asking for its password, e.g. for a user who can't log in. The user is told it was done by a services operator. Suspended nicks and registrations that are not confirmed yet are refused, and so are services operators' accounts unless you are a SUPERADMIN."
+msgstr "Identifie un utilisateur connecté sur le pseudo enregistré qu'il utilise, sans demander son mot de passe, par ex. pour un utilisateur qui n'arrive pas à se connecter. L'utilisateur est informé que c'est un opérateur des services qui l'a fait. Les pseudos suspendus et les enregistrements pas encore confirmés sont refusés. Les comptes des opérateurs des services sont aussi refusés, sauf si vous êtes SUPERADMIN."
 
 #: ../modules/operserv/os_forceid.cpp
 msgid "Identify a user to their nick without a password"
@@ -10694,6 +10700,11 @@ msgstr "Vous ne pouvez pas supprimer %s car c'est le nom d'affichage du compte
 #: ../modules/nickserv/ns_drop.cpp
 msgid "You may not drop other Services Operators' nicknames."
 msgstr "Vous ne pouvez pas supprimer le pseudo d'autres Opérateurices des Services."
+
+#
+#: ../modules/operserv/os_forceid.cpp
+msgid "You may not identify someone to the account of a Services Operator."
+msgstr "Vous ne pouvez identifier personne sur le compte d'un Opérateur des Services."
 
 #: ../modules/groupserv/groupserv.cpp
 #, c-format

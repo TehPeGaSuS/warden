@@ -212,6 +212,10 @@ UplinkSocket::~UplinkSocket()
 		IRCD->SendSquit(Me, Warden::QuitReason);
 	}
 
+	// The next uplink sends its own capabilities; don't act on this one's
+	// (e.g. named extbans on an uplink that has none).
+	Servers::Capab.clear();
+
 	for (unsigned i = Me->GetLinks().size(); i > 0; --i)
 		if (!Me->GetLinks()[i - 1]->IsJuped())
 			Me->GetLinks()[i - 1]->Delete(Me->GetName() + " " + Me->GetLinks()[i - 1]->GetName());

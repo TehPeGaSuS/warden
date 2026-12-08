@@ -382,10 +382,9 @@ Warden::string SQLiteService::BuildQuery(const Query &q)
 {
 	Warden::string real_query = q.query;
 
-	for (const auto &[name, value] : q.parameters)
-		real_query = real_query.replace_all_cs("@" + name + "@", (value.escape ? ("'" + this->Escape(value.data) + "'") : value.data));
-
-	return real_query;
+	return q.Substitute(real_query, [this](const Warden::string &data) {
+		return "'" + this->Escape(data) + "'";
+	});
 }
 
 Warden::string SQLiteService::FromUnixtime(time_t t)

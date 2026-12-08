@@ -183,6 +183,8 @@ public:
 			for (auto *u : UsersOf(na))
 			{
 				IRCD->SendVHostDel(u);
+				u->vhost.clear();
+				u->UpdateHost();
 				applied.Unset(u);
 			}
 		}

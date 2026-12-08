@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 01:09+0100\n"
+"POT-Creation-Date: 2026-12-08 15:57+0100\n"
 "PO-Revision-Date: 2023-04-21 22:04+0200\n"
 "Last-Translator: henk\n"
 "Language-Team: German\n"
@@ -4973,6 +4973,11 @@ msgstr "Verbotsliste:"
 
 #: ../modules/operserv/os_forbid.cpp
 #, c-format
+msgid "Forbid on %s can not be changed as it is from a file."
+msgstr "Das Verbot für %s kann nicht geändert werden, da es aus einer Datei stammt."
+
+#: ../modules/operserv/os_forbid.cpp
+#, c-format
 msgid "Forbid on %s can not be removed as it is from a file."
 msgstr "Das FORBID für %s kann nicht entfernt werden, da es aus einer Datei stammt."
 
@@ -5206,8 +5211,9 @@ msgid "IP %s does not exist for %s."
 msgstr "IP %s existiert nicht für %s."
 
 #: ../modules/operserv/os_forceid.cpp
-msgid "Identifies an online user to the registered nick they are using, without asking for its password, e.g. for a user who can't log in. The user is told it was done by a services operator. Suspended nicks and registrations that are not confirmed yet are refused."
-msgstr "Identifiziert einen Benutzer, der online ist, für den registrierten Nick, den er gerade benutzt, ohne nach dessen Passwort zu fragen, z. B. für einen Benutzer, der sich nicht anmelden kann. Dem Benutzer wird mitgeteilt, dass dies ein Services-Operator getan hat. Gesperrte Nicks und noch nicht bestätigte Registrierungen werden abgelehnt."
+#
+msgid "Identifies an online user to the registered nick they are using, without asking for its password, e.g. for a user who can't log in. The user is told it was done by a services operator. Suspended nicks and registrations that are not confirmed yet are refused, and so are services operators' accounts unless you are a SUPERADMIN."
+msgstr "Identifiziert einen Benutzer, der online ist, für den registrierten Nick, den er gerade benutzt, ohne nach dessen Passwort zu fragen, z. B. für einen Benutzer, der sich nicht anmelden kann. Dem Benutzer wird mitgeteilt, dass dies ein Services-Operator getan hat. Gesperrte Nicks und noch nicht bestätigte Registrierungen werden abgelehnt. Konten von Services-Operatoren werden ebenfalls abgelehnt, außer Sie sind SUPERADMIN."
 
 #: ../modules/operserv/os_forceid.cpp
 msgid "Identify a user to their nick without a password"
@@ -10691,6 +10697,11 @@ msgstr "Du darfst %s nicht löschen, da es der Anzeige-Nick des Accounts ist."
 msgid "You may not drop other Services Operators' nicknames."
 msgstr "Du darfst die Nicknamen anderer Services-Operatoren nicht löschen."
 
+#
+#: ../modules/operserv/os_forceid.cpp
+msgid "You may not identify someone to the account of a Services Operator."
+msgstr "Sie dürfen niemanden mit dem Konto eines Services-Operators identifizieren."
+
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
 msgid "You may not remove the last founder of %s."
@@ -12500,10 +12511,6 @@ msgstr "{number}: {topic} -- gesetzt von {by} am {set}"
 
 #~ msgid "You have 1 new memo."
 #~ msgstr "Du hast eine neue Nachricht."
-
-#, fuzzy
-#~ msgid "You may not get the password of other Services Operators."
-#~ msgstr "Ausloggen von %s nicht möglich, da es sich um einen Services Administrator handelt."
 
 #, fuzzy
 #~ msgid "You may view but not modify the access list of other Services Operators."

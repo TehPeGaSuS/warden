@@ -360,6 +360,9 @@ public:
 		}
 
 		HostRequestImpl req(na);
+		// A new request must not reset the VALIDATE cooldown.
+		if (const auto *old = HostRequestImpl::Get(na))
+			req.last_validation = old->last_validation;
 		req.nick = source.GetNick();
 		req.ident = user;
 		req.host = host;
@@ -387,6 +390,10 @@ public:
 
 
 		req_send_memos(owner, source, user, host);
+		// The memos come from HostServ, so MemoServ doesn't note them on the
+		// user: do it here so memoserv:senddelay throttles requests too.
+		if (u && Config->GetModule(this->owner).Get<bool>("memooper"))
+			u->lastmemosend = Warden::CurTime;
 		Log(LOG_COMMAND, source, this) << "to request new vhost " << (!user.empty() ? user + "@" : "") << host;
 	}
 

@@ -75,7 +75,9 @@ public:
 	bool Check(NickCore *nc, const Warden::string &key)
 	{
 		auto *hash = keys.Get(nc);
-		return hash && !hash->empty() && sha256 && hash->equals_cs(Hash(key));
+		// The prefix may be typed in any case; the key itself may not.
+		const auto normal = IsKey(key) ? KEY_PREFIX + key.substr(strlen(KEY_PREFIX)) : key;
+		return hash && !hash->empty() && sha256 && hash->equals_cs(Hash(normal));
 	}
 
 	bool Has(NickCore *nc)

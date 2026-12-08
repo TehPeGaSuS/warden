@@ -465,6 +465,9 @@ bool LineWrapper::GetLine(Warden::string &out)
 	for (const auto &fmt : formatting)
 		out.append(fmt);
 
+	// Indexes into text are offset by this much in out (anope/anope#637).
+	const auto prefix_length = out.length();
+
 	// The current printable length of the output.
 	size_t current_length = 0;
 
@@ -489,8 +492,8 @@ bool LineWrapper::GetLine(Warden::string &out)
 		}
 		else
 		{
-			formatting.erase(it);
 			uncertain_formatting.push_back(*it);
+			formatting.erase(it);
 		}
 	};
 
@@ -499,8 +502,13 @@ bool LineWrapper::GetLine(Warden::string &out)
 	{
 		if (current_length >= max_length)
 		{
-			for (const auto &uf : uncertain_formatting)
-				toggle_formatting(uf);
+			// Formatting since the last space moves to the next line with the
+			// rest of the word; with no space, the word is cut here and keeps it.
+			if (last_space)
+			{
+				for (const auto &uf : uncertain_formatting)
+					toggle_formatting(uf);
+			}
 
 			forced_linebreak = true;
 			break; // Max length reached.
@@ -524,15 +532,15 @@ bool LineWrapper::GetLine(Warden::string &out)
 
 			case '\x03': // Color
 			{
+				// At most \x03NN,NN: stop before the first byte that isn't part
+				// of it, so it is kept as text.
 				const auto start = idx;
-				while (++idx < text.length() && idx - start < 6)
+				while (idx + 1 < text.length() && idx + 1 - start < 6)
 				{
-					chr = text[idx];
+					chr = text[idx + 1];
 					if (chr != ',' && (chr < '0' || chr > '9'))
-					{
-						idx--;
 						break;
-					}
+					idx++;
 				}
 
 				auto color = text.substr(start, idx - start + 1);
@@ -542,21 +550,19 @@ bool LineWrapper::GetLine(Warden::string &out)
 			}
 			case '\x04': // Hex color
 			{
+				// At most \x04RRGGBB,RRGGBB, as above.
 				const auto start = idx;
-				while (++idx < text.length() && idx - start < 14)
+				while (idx + 1 < text.length() && idx + 1 - start < 14)
 				{
-					chr = text[idx];
+					chr = text[idx + 1];
 					if (chr != ',' && (chr < '0' || chr > '9') && (chr < 'A' || chr > 'F') && (chr < 'a' || chr > 'f'))
-					{
-						idx--;
 						break;
-					}
-
-					auto color = text.substr(start, idx - start + 1);
-					toggle_formatting(color);
-					out.append(color);
+					idx++;
 				}
 
+				auto color = text.substr(start, idx - start + 1);
+				toggle_formatting(color);
+				out.append(color);
 				break;
 			}
 
@@ -609,10 +615,17 @@ bool LineWrapper::GetLine(Warden::string &out)
 	if (forced_linebreak)
 	{
 		if (!last_space)
-			last_space = idx;
-
-		text.erase(0, last_space + 1);
-		out.erase(last_space);
+		{
+			// No space to break on: cut the word here and keep the rest of
+			// it, unlike a space or newline, which is dropped.
+			text.erase(0, idx);
+			out.erase(prefix_length + idx);
+		}
+		else
+		{
+			text.erase(0, last_space + 1);
+			out.erase(prefix_length + last_space);
+		}
 	}
 	else
 	{
