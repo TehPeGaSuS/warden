@@ -1,7 +1,7 @@
 Warden 1.0.2
 ============
 
-Not released yet.
+Release candidate 1 (1.0.2-rc1) released on 2026-12-08.
 
 ### Enhancements:
 * `OperServ FORCEID nick` (`os_forceid`, not loaded by default) identifies an
