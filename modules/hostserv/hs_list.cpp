@@ -32,7 +32,8 @@ public:
 		int from = 0, to = 0;
 		for (const auto &param : params)
 		{
-			const auto &range = param;
+			// Anope's #from-to form is a range too.
+			const auto range = param.length() > 1 && param[0] == '#' && isdigit(param[1]) ? param.substr(1) : param;
 			auto dash = range.find('-');
 			// Only digits-digits is a range; anything else (e.g. 10-net.*) is a pattern.
 			if (dash == Warden::string::npos || !dash || dash != range.rfind('-')

@@ -46,7 +46,28 @@ Not released yet.
   one an expiry let it be deleted while the file list still used it, which
   crashed the next `OperServ RELOAD`.
 * InspIRCd: an inverted extban such as `!account:foo` keeps its `!` when
-  services send it again (for example after a relink).
+  services send it again (for example after a relink), and services match it
+  as inverted.
+* `ChanServ SET JOINFLOOD MODES` only accepts modes the user could set
+  themselves (not oper-only ones such as `+O`), and turning protection `OFF`
+  while it is engaged removes the modes it set.
+* Topic history no longer records topics that TOPICLOCK reverts, and dates
+  each entry with the time it was set.
+* Channel expiry notices are sent by memo when `nickserv:expire` is 0.
+* Weekly chanstats no longer reset several times in the week when daylight
+  saving time starts.
+* `MemoServ SEND !group` only works for members who receive the group's
+  memos (`+m`, not `+b`).
+* `NickServ MSET` refuses `RECOVERYKEY`, which would have removed every
+  account's recovery key.
+* `OperServ AKILL/SNLINE/SQLINE LIST` name the full command in their
+  "see the rest" hint.
+* `HostServ LIST` accepts Anope's `#from-to` range form again.
+* Deleting a HostServ vhost no longer removes an oper vhost kept with
+  `keep_oper_vhost`.
+* PBKDF2 password salts come straight from the system's random source.
+* A duplicate group or ChanFix record in the database no longer hides the
+  one already loaded.
 * `ChanServ FLAGS` adds a newer privilege's flag (AUTOLIMIT) to old entries
   only once per channel, so a founder who removes it later doesn't get it back
   at every restart.

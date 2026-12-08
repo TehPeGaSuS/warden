@@ -194,13 +194,14 @@ namespace
 
 	Warden::string Generate(const Warden::string &password)
 	{
+		// Straight from the system's random source: a generator seeded with
+		// one 32-bit value would make salts predictable.
 		static std::random_device device;
-		static std::mt19937 engine(device());
 		std::uniform_int_distribution<int> dist(0, 255);
 
 		Warden::string salt;
 		for (size_t i = 0; i < 32; ++i)
-			salt.push_back(static_cast<char>(dist(engine)));
+			salt.push_back(static_cast<char>(dist(device)));
 
 		const auto digest = SHA512::PBKDF2(password, salt, iterations_conf);
 		return "$z$26$" + Warden::ToString(iterations_conf) + "$" + Warden::B64Encode(salt) + "$" + Warden::B64Encode(digest);

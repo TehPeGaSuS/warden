@@ -359,8 +359,12 @@ class MChanstats final
 			strftime(buf, sizeof(buf), "%Y-%m", &tm);
 		else if (type == "weekly")
 		{
-			now -= tm.tm_wday * 86400;
-			tm = *localtime(&now);
+			// Back to Sunday by date, not by 86400 s steps, which land on
+			// Saturday 23:00 in a week where DST started.
+			tm.tm_mday -= tm.tm_wday;
+			tm.tm_hour = 12;
+			tm.tm_isdst = -1;
+			mktime(&tm);
 			strftime(buf, sizeof(buf), "%Y-%m-%d", &tm);
 		}
 		else

@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 15:57+0100\n"
+"POT-Creation-Date: 2026-12-08 16:09+0100\n"
 "PO-Revision-Date: 2026-08-25 16:14+0100\n"
 "Last-Translator: Sadie Powell <sadie@sadiepowell.dev>\n"
 "Language-Team: English\n"
@@ -7419,7 +7419,7 @@ msgstr ""
 
 #: ../modules/nickserv/ns_mset.cpp
 msgid ""
-"Runs SASET option account parameters for every registered account, e.g. after changing a default in the configuration. Any SASET option can be used except PASSWORD, EMAIL, DISPLAY and the free-text ones such as URL. Each change goes through the normal SASET command, so it is checked exactly as if you ran it yourself, and you get a summary of the replies instead of one per account.\n"
+"Runs SASET option account parameters for every registered account, e.g. after changing a default in the configuration. Any SASET option can be used except PASSWORD, EMAIL, DISPLAY, RECOVERYKEY and the free-text ones such as URL. Each change goes through the normal SASET command, so it is checked exactly as if you ran it yourself, and you get a summary of the replies instead of one per account.\n"
 "\n"
 "Example:\n"
 "    MSET PRIVATE ON"
@@ -10200,6 +10200,11 @@ msgstr ""
 #: ../modules/hostserv/hs_request.cpp
 #, c-format
 msgid "You may not request vhosts: %s"
+msgstr ""
+
+#: ../modules/chanserv/cs_set_joinflood.cpp
+#, c-format
+msgid "You may not set mode %c."
 msgstr ""
 
 #: ../modules/nickserv/ns_suspend.cpp

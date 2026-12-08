@@ -114,7 +114,7 @@ class CommandCSSetJoinFlood final
 	}
 
 	// Checks "+Rm"-style input; returns the letters or an empty string.
-	static Warden::string ParseModes(CommandSource &source, const Warden::string &input)
+	static Warden::string ParseModes(CommandSource &source, ChannelInfo *ci, const Warden::string &input)
 	{
 		Warden::string letters;
 		for (const auto chr : input)
@@ -131,6 +131,14 @@ class CommandCSSetJoinFlood final
 			if (cm->type != MODE_REGULAR)
 			{
 				source.Reply(_("Mode \002%c\002 can't be used: only modes without a parameter, like \002R\002, \002i\002 or \002m\002."), chr);
+				return "";
+			}
+			// ChanServ sets them, but only modes the user could set
+			// themselves (not e.g. oper-only ones).
+			auto *u = source.GetUser();
+			if (u && !cm->CanSet(u, ci->c))
+			{
+				source.Reply(_("You may not set mode \002%c\002."), chr);
 				return "";
 			}
 			if (letters.find(chr) == Warden::string::npos)
@@ -223,7 +231,7 @@ public:
 				return;
 			}
 
-			const auto letters = ParseModes(source, params[2]);
+			const auto letters = ParseModes(source, ci, params[2]);
 			if (letters.empty())
 				return;
 
@@ -235,6 +243,16 @@ public:
 		else if (params[1].equals_ci("OFF"))
 		{
 			Log(logtype, source, this, ci) << "to disable join flood protection";
+
+			// Undo modes set by protection that is still engaged: the timer
+			// that would remove them needs the counter removed below.
+			auto *jc = ci->GetExt<JoinCounter>(JOINCOUNTER_EXT);
+			if (jc && jc->engaged && ci->c)
+			{
+				for (const auto &mode : jc->setmodes)
+					ci->c->RemoveMode(ci->WhoSends(), mode);
+			}
+
 			ci->Shrink<bool>(JOINFLOOD_EXT);
 			ci->Shrink<JoinCounter>(JOINCOUNTER_EXT);
 			source.Reply(_("Join flood protection in \002%s\002 is now \002off\002."), ci->name.c_str());
@@ -306,6 +324,14 @@ class CSSetJoinFlood final
 			jc->secs = data.Load<time_t>("jf:secs");
 			jc->duration = data.Load<time_t>("jf:duration");
 			jc->modes = data.Load<Warden::string>("jf:modes");
+
+			// SET refuses these; a bad database row gets the defaults.
+			if (jc->joins < 2)
+				jc->joins = 3;
+			if (jc->secs <= 0)
+				jc->secs = 10;
+			if (jc->duration <= 0)
+				jc->duration = 60;
 		}
 	} joinflood;
 

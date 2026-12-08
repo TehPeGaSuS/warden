@@ -477,6 +477,9 @@ bool LineWrapper::GetLine(Warden::string &out)
 	// The index of the last space we can split on.
 	size_t last_space = 0;
 
+	// Whether last_space is set: it can be 0 (e.g. a leading newline).
+	bool has_break = false;
+
 	// Formatting which has been seen since the last space.
 	std::vector<Warden::string> uncertain_formatting;
 
@@ -504,7 +507,7 @@ bool LineWrapper::GetLine(Warden::string &out)
 		{
 			// Formatting since the last space moves to the next line with the
 			// rest of the word; with no space, the word is cut here and keeps it.
-			if (last_space)
+			if (has_break)
 			{
 				for (const auto &uf : uncertain_formatting)
 					toggle_formatting(uf);
@@ -571,13 +574,17 @@ bool LineWrapper::GetLine(Warden::string &out)
 			{
 				formatting.clear();
 				last_space = idx;
+				has_break = true;
 				forced_linebreak = true;
 				break;
 			}
 
 			case '\x0F': // IRC reset.
 			{
+				// Nothing before it is still open, so a wrap must not
+				// restore any of it either.
 				formatting.clear();
+				uncertain_formatting.clear();
 				out.push_back(chr);
 				break;
 			}
@@ -596,6 +603,7 @@ bool LineWrapper::GetLine(Warden::string &out)
 
 				// Unlike above we can split on this.
 				last_space = idx;
+				has_break = true;
 				uncertain_formatting.clear();
 				current_length++;
 				out.push_back(' ');
@@ -614,7 +622,7 @@ bool LineWrapper::GetLine(Warden::string &out)
 
 	if (forced_linebreak)
 	{
-		if (!last_space)
+		if (!has_break)
 		{
 			// No space to break on: cut the word here and keep the rest of
 			// it, unlike a space or newline, which is dropped.

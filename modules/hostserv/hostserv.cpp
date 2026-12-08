@@ -182,6 +182,12 @@ public:
 		{
 			for (auto *u : UsersOf(na))
 			{
+				// Leave a vhost that isn't the one we applied (e.g. an oper
+				// vhost kept with keep_oper_vhost).
+				const auto *ours = applied.Get(u);
+				if (ours && !u->vhost.empty() && !u->vhost.equals_cs(*ours))
+					continue;
+
 				IRCD->SendVHostDel(u);
 				u->vhost.clear();
 				u->UpdateHost();

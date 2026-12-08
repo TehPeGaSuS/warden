@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 15:57+0100\n"
+"POT-Creation-Date: 2026-12-08 16:09+0100\n"
 "PO-Revision-Date: 2025-10-21 11:42+0100\n"
 "Last-Translator: CaPaCuL <capacul@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -5210,8 +5210,8 @@ msgstr "%s IP adresi %s için zaten mevcut."
 msgid "IP %s does not exist for %s."
 msgstr "%s IP adresi %s için mevcut değil."
 
-#: ../modules/operserv/os_forceid.cpp
 #
+#: ../modules/operserv/os_forceid.cpp
 msgid "Identifies an online user to the registered nick they are using, without asking for its password, e.g. for a user who can't log in. The user is told it was done by a services operator. Suspended nicks and registrations that are not confirmed yet are refused, and so are services operators' accounts unless you are a SUPERADMIN."
 msgstr "Çevrimiçi bir kullanıcıyı, kullandığı kayıtlı rumuza şifresini sormadan tanımlar; örneğin giriş yapamayan bir kullanıcı için. Kullanıcıya bunu bir servis operatörünün yaptığı söylenir. Askıya alınmış rumuzlar ve henüz onaylanmamış kayıtlar reddedilir. Servis operatörlerinin hesapları da reddedilir; SUPERADMIN iseniz hariç."
 
@@ -7699,13 +7699,14 @@ msgid "Reverses the effect of the IDENTIFY command, i.e. make you not recogniz
 msgstr "IDENTIFY komutunun etkisini tersine çevirir, yani artık rumuzun gerçek sahibi olarak tanınmamanızı sağlar. Kullandığınız rumuz korunuyorsa, yeniden kimlik doğrulamanız gerekir, aksi halde rumuzunuz değiştirilir."
 
 #: ../modules/nickserv/ns_mset.cpp
+#
 msgid ""
-"Runs SASET option account parameters for every registered account, e.g. after changing a default in the configuration. Any SASET option can be used except PASSWORD, EMAIL, DISPLAY and the free-text ones such as URL. Each change goes through the normal SASET command, so it is checked exactly as if you ran it yourself, and you get a summary of the replies instead of one per account.\n"
+"Runs SASET option account parameters for every registered account, e.g. after changing a default in the configuration. Any SASET option can be used except PASSWORD, EMAIL, DISPLAY, RECOVERYKEY and the free-text ones such as URL. Each change goes through the normal SASET command, so it is checked exactly as if you ran it yourself, and you get a summary of the replies instead of one per account.\n"
 "\n"
 "Example:\n"
 "    MSET PRIVATE ON"
 msgstr ""
-"Kayıtlı her hesap için SASET seçenek hesap parametreler komutunu çalıştırır; örneğin yapılandırmada bir varsayılanı değiştirdikten sonra. PASSWORD, EMAIL, DISPLAY ve URL gibi serbest metinli olanlar dışında herhangi bir SASET seçeneği kullanılabilir. Her değişiklik normal SASET komutundan geçer, yani tam olarak kendiniz çalıştırmışsınız gibi denetlenir ve her hesap için ayrı yanıt yerine yanıtların bir özetini alırsınız.\n"
+"Kayıtlı her hesap için SASET seçenek hesap parametreler komutunu çalıştırır; örneğin yapılandırmada bir varsayılanı değiştirdikten sonra. PASSWORD, EMAIL, DISPLAY, RECOVERYKEY ve URL gibi serbest metinli olanlar dışında herhangi bir SASET seçeneği kullanılabilir. Her değişiklik normal SASET komutundan geçer, yani tam olarak kendiniz çalıştırmışsınız gibi denetlenir ve her hesap için ayrı yanıt yerine yanıtların bir özetini alırsınız.\n"
 "\n"
 "Örnek:\n"
 "    MSET PRIVATE ON"
@@ -10714,6 +10715,11 @@ msgstr "Vhost talep edemezsiniz."
 #, c-format
 msgid "You may not request vhosts: %s"
 msgstr "Vhost talep edemezsiniz: %s"
+
+#: ../modules/chanserv/cs_set_joinflood.cpp
+#, c-format
+msgid "You may not set mode %c."
+msgstr "\002%c\002 modunu ayarlayamazsınız."
 
 #: ../modules/nickserv/ns_suspend.cpp
 msgid "You may not suspend other Services Operators' nicknames."

@@ -818,6 +818,20 @@ namespace InspIRCdExtBan
 			param = inverted ? "!" + value : value;
 			return this;
 		}
+
+		// An inverted value ("!foo") matches whoever the plain one doesn't.
+		bool Matches(User *u, const Entry *e) override
+		{
+			const auto &mask = e->GetMask();
+			if (mask.empty() || mask[0] != '!')
+				return MatchesValue(u, e);
+
+			Entry plain(mask.substr(1), this->name, false);
+			return !MatchesValue(u, &plain);
+		}
+
+	protected:
+		virtual bool MatchesValue(User *u, const Entry *e) = 0;
 	};
 
 	class EntryMatcher
@@ -829,7 +843,7 @@ namespace InspIRCdExtBan
 		{
 		}
 
-		bool Matches(User *u, const Entry *e) override
+		bool MatchesValue(User *u, const Entry *e) override
 		{
 			auto mask = e->GetMask();
 			auto *cm = basech->Unwrap(mask);
@@ -846,7 +860,7 @@ namespace InspIRCdExtBan
 		{
 		}
 
-		bool Matches(User *u, const Entry *e) override
+		bool MatchesValue(User *u, const Entry *e) override
 		{
 			auto channel = e->GetMask();
 			ChannelMode *cm = NULL;
@@ -881,7 +895,7 @@ namespace InspIRCdExtBan
 		{
 		}
 
-		bool Matches(User *u, const Entry *e) override
+		bool MatchesValue(User *u, const Entry *e) override
 		{
 			return u->IsIdentified() && e->GetMask().equals_ci(u->Account()->display);
 		}
@@ -896,7 +910,7 @@ namespace InspIRCdExtBan
 		{
 		}
 
-		bool Matches(User *u, const Entry *e) override
+		bool MatchesValue(User *u, const Entry *e) override
 		{
 			return Warden::Match(u->realname, e->GetMask());
 		}
@@ -911,7 +925,7 @@ namespace InspIRCdExtBan
 		{
 		}
 
-		bool Matches(User *u, const Entry *e) override
+		bool MatchesValue(User *u, const Entry *e) override
 		{
 			return Warden::Match(u->server->GetName(), e->GetMask());
 		}
@@ -926,7 +940,7 @@ namespace InspIRCdExtBan
 		{
 		}
 
-		bool Matches(User *u, const Entry *e) override
+		bool MatchesValue(User *u, const Entry *e) override
 		{
 			return !u->fingerprint.empty() && Warden::Match(u->fingerprint, e->GetMask());
 		}
@@ -941,9 +955,9 @@ namespace InspIRCdExtBan
 		{
 		}
 
-		bool Matches(User *u, const Entry *e) override
+		bool MatchesValue(User *u, const Entry *e) override
 		{
-			return !u->Account() && EntryMatcher::Matches(u, e);
+			return !u->Account() && EntryMatcher::MatchesValue(u, e);
 		}
 	};
 
@@ -960,7 +974,7 @@ namespace InspIRCdExtBan
 		{
 		}
 
-		bool Matches(User *u, const Entry *e) override
+		bool MatchesValue(User *u, const Entry *e) override
 		{
 			const auto *oper = u->GetExt<Warden::string>(extname);
 			if (!oper)

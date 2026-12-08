@@ -31,6 +31,10 @@ class CSExpireNotice final
 
 	static bool AllAliasesIdle(const NickCore *nc, time_t idle)
 	{
+		// Nicks that never expire are never too idle for a memo.
+		if (idle <= 0)
+			return false;
+
 		for (const auto *na : *nc->aliases)
 			if (Warden::CurTime - na->last_seen < idle)
 				return false;

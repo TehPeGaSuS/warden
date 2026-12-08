@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 15:57+0100\n"
+"POT-Creation-Date: 2026-12-08 16:09+0100\n"
 "PO-Revision-Date: 2023-04-21 22:04+0200\n"
 "Last-Translator: henk\n"
 "Language-Team: German\n"
@@ -5210,8 +5210,8 @@ msgstr "IP %s existiert bereits für %s."
 msgid "IP %s does not exist for %s."
 msgstr "IP %s existiert nicht für %s."
 
-#: ../modules/operserv/os_forceid.cpp
 #
+#: ../modules/operserv/os_forceid.cpp
 msgid "Identifies an online user to the registered nick they are using, without asking for its password, e.g. for a user who can't log in. The user is told it was done by a services operator. Suspended nicks and registrations that are not confirmed yet are refused, and so are services operators' accounts unless you are a SUPERADMIN."
 msgstr "Identifiziert einen Benutzer, der online ist, für den registrierten Nick, den er gerade benutzt, ohne nach dessen Passwort zu fragen, z. B. für einen Benutzer, der sich nicht anmelden kann. Dem Benutzer wird mitgeteilt, dass dies ein Services-Operator getan hat. Gesperrte Nicks und noch nicht bestätigte Registrierungen werden abgelehnt. Konten von Services-Operatoren werden ebenfalls abgelehnt, außer Sie sind SUPERADMIN."
 
@@ -7703,13 +7703,14 @@ msgid "Reverses the effect of the IDENTIFY command, i.e. make you not recogniz
 msgstr "Macht die Wirkung des IDENTIFY-Befehls rückgängig, d.h. Du wirst nicht mehr als echter Eigentümer des Nicks erkannt. Ist der Nick, den Du verwendest, geschützt, musst Du Dich erneut identifizieren, sonst wird Dein Nick geändert."
 
 #: ../modules/nickserv/ns_mset.cpp
+#
 msgid ""
-"Runs SASET option account parameters for every registered account, e.g. after changing a default in the configuration. Any SASET option can be used except PASSWORD, EMAIL, DISPLAY and the free-text ones such as URL. Each change goes through the normal SASET command, so it is checked exactly as if you ran it yourself, and you get a summary of the replies instead of one per account.\n"
+"Runs SASET option account parameters for every registered account, e.g. after changing a default in the configuration. Any SASET option can be used except PASSWORD, EMAIL, DISPLAY, RECOVERYKEY and the free-text ones such as URL. Each change goes through the normal SASET command, so it is checked exactly as if you ran it yourself, and you get a summary of the replies instead of one per account.\n"
 "\n"
 "Example:\n"
 "    MSET PRIVATE ON"
 msgstr ""
-"Führt SASET Option Account Parameter für jeden registrierten Account aus, z.B. nachdem ein Standardwert in der Konfiguration geändert wurde. Jede SASET-Option kann verwendet werden außer PASSWORD, EMAIL, DISPLAY und den Freitext-Optionen wie URL. Jede Änderung läuft über den normalen SASET-Befehl, wird also genauso geprüft, als hättest Du ihn selbst ausgeführt, und Du erhältst eine Zusammenfassung der Antworten statt einer pro Account.\n"
+"Führt SASET Option Account Parameter für jeden registrierten Account aus, z.B. nachdem ein Standardwert in der Konfiguration geändert wurde. Jede SASET-Option kann verwendet werden außer PASSWORD, EMAIL, DISPLAY, RECOVERYKEY und den Freitext-Optionen wie URL. Jede Änderung läuft über den normalen SASET-Befehl, wird also genauso geprüft, als hättest Du ihn selbst ausgeführt, und Du erhältst eine Zusammenfassung der Antworten statt einer pro Account.\n"
 "\n"
 "Beispiel:\n"
 "    MSET PRIVATE ON"
@@ -10715,6 +10716,11 @@ msgstr "Du darfst keine vHosts anfordern."
 #, c-format
 msgid "You may not request vhosts: %s"
 msgstr "Du darfst keine vHosts anfordern: %s"
+
+#: ../modules/chanserv/cs_set_joinflood.cpp
+#, c-format
+msgid "You may not set mode %c."
+msgstr "Sie dürfen den Modus \002%c\002 nicht setzen."
 
 #: ../modules/nickserv/ns_suspend.cpp
 msgid "You may not suspend other Services Operators' nicknames."

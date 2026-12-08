@@ -374,6 +374,10 @@ public:
 		if (topic.empty())
 			return;
 
+		// One that TOPICLOCK reverts (as cs_topic decides) isn't kept either.
+		if (c->ci->HasExt("TOPICLOCK") && c->ci->last_topic != topic && (!source || !c->ci->AccessFor(source).HasPriv("TOPIC")))
+			return;
+
 		auto *entries = c->ci->Require<TopicHistoryList>(TOPICHISTORY_LIST_EXT);
 
 		// A topic that is already in the list moves to the front.
@@ -390,7 +394,9 @@ public:
 			delete (*entries)->back();
 
 		auto *u = source ? source : User::Find(user);
-		const auto ts = c->ci->last_topic_time ? c->ci->last_topic_time : Warden::CurTime;
+		// The channel's own time; ci->last_topic_time may still be the
+		// previous topic's, depending on which module runs first.
+		const auto ts = c->topic_time ? c->topic_time : Warden::CurTime;
 		(*entries)->insert((*entries)->begin(), new TopicHistoryEntry(c->ci, topic, u ? u->nick : (user.empty() ? "unknown" : user), ts));
 	}
 

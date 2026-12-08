@@ -34,7 +34,7 @@ public:
 		std::vector<Warden::string> targets;
 		for (const auto &[_, nc] : *NickCoreList)
 			targets.push_back(nc->display);
-		MSet::Run(source, this, "SASET", params[0], params.size() > 1 ? params[1] : "", targets, { "nickserv/saset/display", "nickserv/saset/email", "nickserv/saset/misc", "nickserv/saset/password" }, "account");
+		MSet::Run(source, this, "SASET", params[0], params.size() > 1 ? params[1] : "", targets, { "nickserv/saset/display", "nickserv/saset/email", "nickserv/saset/misc", "nickserv/saset/password", "nickserv/saset/recoverykey" }, "account");
 	}
 
 	bool OnHelp(CommandSource &source, const Warden::string &subcommand) override
@@ -42,7 +42,7 @@ public:
 		this->SendSyntax(source);
 		source.Reply(" ");
 		source.Reply(_(
-			"Runs \002SASET \037option\037 \037account\037 \037parameters\037\002 for every registered account, e.g. after changing a default in the configuration. Any SASET option can be used except PASSWORD, EMAIL, DISPLAY and the free-text ones such as URL. "
+			"Runs \002SASET \037option\037 \037account\037 \037parameters\037\002 for every registered account, e.g. after changing a default in the configuration. Any SASET option can be used except PASSWORD, EMAIL, DISPLAY, RECOVERYKEY and the free-text ones such as URL. "
 			"Each change goes through the normal \002SASET\002 command, so it is "
 			"checked exactly as if you ran it yourself, and you get a summary of the "
 			"replies instead of one per account."

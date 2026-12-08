@@ -86,7 +86,11 @@ static Warden::map<Group *> Groups;
 
 Group::~Group()
 {
-	Groups.erase(this->name);
+	// Only our own entry: a duplicate loaded from the database shares the
+	// name of a group that is already in the map.
+	auto it = Groups.find(this->name);
+	if (it != Groups.end() && it->second == this)
+		Groups.erase(it);
 }
 
 struct GroupType final
@@ -1536,6 +1540,14 @@ public:
 		if (nc->HasExt("UNCONFIRMED"))
 		{
 			source.Reply(_("You must confirm your account before you may send a memo."));
+			return EVENT_STOP;
+		}
+
+		// Only members who get the group's memos may send them (not
+		// outsiders, and not banned members).
+		if (!g->Has(nc, 'm') || g->Has(nc, 'b'))
+		{
+			source.Reply(ACCESS_DENIED);
 			return EVENT_STOP;
 		}
 

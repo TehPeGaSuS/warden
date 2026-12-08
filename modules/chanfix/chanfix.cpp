@@ -110,7 +110,10 @@ static Warden::map<FixChannel *> FixChannels;
 
 FixChannel::~FixChannel()
 {
-	FixChannels.erase(this->name);
+	// Only our own entry (see Group::~Group in groupserv).
+	auto it = FixChannels.find(this->name);
+	if (it != FixChannels.end() && it->second == this)
+		FixChannels.erase(it);
 }
 
 struct FixChannelType final
