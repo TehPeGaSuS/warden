@@ -2,6 +2,8 @@ name: Windows CI
 on:
   pull_request:
   push:
+    branches:
+      - '**'
   release:
     types:
       - published
