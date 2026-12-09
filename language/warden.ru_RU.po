@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 16:40+0100\n"
+"POT-Creation-Date: 2026-12-09 15:40+0100\n"
 "PO-Revision-Date: 2026-10-22 19:40+0500\n"
 "Last-Translator: buzgbuzg@mail.ru\n"
 "Language-Team: Russian bugz irccity.ru\n"
@@ -824,10 +824,10 @@ msgstr "!group параметр [значение]"
 msgid "!group [account [changes]]"
 msgstr "!group [аккаунт [изменения]]"
 
-#: ../modules/groupserv/groupserv.cpp
 #
+#: ../modules/groupserv/groupserv.cpp
 msgid "!group [account]"
-msgstr "\037!group\037 [\037аккаунт\037]"
+msgstr "!group [аккаунт]"
 
 #: ../modules/groupserv/groupserv.cpp
 msgid "!group [key]"
@@ -5343,10 +5343,10 @@ msgstr "Пригласить аккаунт в группу"
 msgid "Invite you or an optionally specified nick into a channel"
 msgstr "Пригласить вас или указанный ник на канал"
 
-#: ../modules/groupserv/groupserv.cpp
 #
+#: ../modules/groupserv/groupserv.cpp
 msgid "Invites an account to the group (needs +i). They are told, or sent a memo if they are offline, and can then JOIN even if the group isn't open. An invitation expires after a while (14 days unless the network set it otherwise); UNINVITE withdraws it."
-msgstr "Приглашает аккаунт в группу (требуется +i). Он получит уведомление или мемо, если не в сети, и затем сможет сделать JOIN, даже если группа не открыта. Приглашение истекает через некоторое время (14 дней, если сеть не задала иное); \002UNINVITE\002 отзывает его."
+msgstr "Приглашает аккаунт в группу (требуется +i). Он получит уведомление или мемо, если не в сети, и затем сможет сделать JOIN, даже если группа не открыта. Приглашение истекает через некоторое время (14 дней, если сеть не задала иное); UNINVITE отзывает его."
 
 #: ../modules/botserv/bs_kick.cpp
 msgid "Italics kicker"
@@ -6753,6 +6753,11 @@ msgstr "Нет подходящих записей в списке предла�
 #: ../modules/operserv/os_notify.cpp
 msgid "No matching entries on the notify list."
 msgstr "Нет совпадающих записей в списке notify."
+
+#: ../modules/groupserv/groupserv.cpp
+#, c-format
+msgid "No memo could be sent to %s: their memo box is full."
+msgstr "Не удалось отправить мемо пользователю %s: его почтовый ящик заполнен."
 
 #: ../modules/memoserv/ms_cancel.cpp
 msgid "No memo was cancelable."
@@ -9115,7 +9120,7 @@ msgstr "Интервал должен быть от %s до %s, например
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
 msgid "The invitation of %s to %s has been removed."
-msgstr "Приглашение \002%s\002 в \002%s\002 удалено."
+msgstr "Приглашение %s в %s удалено."
 
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
@@ -9434,7 +9439,7 @@ msgstr "Нет такого блока конфигурации %s."
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
 msgid "There is no such invitation to %s."
-msgstr "Такого приглашения в \002%s\002 нет."
+msgstr "Такого приглашения в %s нет."
 
 #: ../modules/chanserv/cs_mode.cpp
 #, c-format

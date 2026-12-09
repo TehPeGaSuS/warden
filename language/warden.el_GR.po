@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 16:40+0100\n"
+"POT-Creation-Date: 2026-12-09 15:40+0100\n"
 "PO-Revision-Date: 2010-09-19 20:34-0400\n"
 "Last-Translator: VisioN <vision@myirc.us>\n"
 "Language-Team: Greek\n"
@@ -819,10 +819,10 @@ msgstr "!group επιλογή [τιμή]"
 msgid "!group [account [changes]]"
 msgstr "!group [λογαριασμός [αλλαγές]]"
 
-#: ../modules/groupserv/groupserv.cpp
 #
+#: ../modules/groupserv/groupserv.cpp
 msgid "!group [account]"
-msgstr "\037!group\037 [\037λογαριασμός\037]"
+msgstr "!group [λογαριασμός]"
 
 #: ../modules/groupserv/groupserv.cpp
 msgid "!group [key]"
@@ -5326,10 +5326,10 @@ msgstr "Πρόσκληση λογαριασμού σε ομάδα"
 msgid "Invite you or an optionally specified nick into a channel"
 msgstr "Πρόσκληση εσάς ή ενός προαιρετικού ψευδωνύμου σε ένα κανάλι"
 
-#: ../modules/groupserv/groupserv.cpp
 #
+#: ../modules/groupserv/groupserv.cpp
 msgid "Invites an account to the group (needs +i). They are told, or sent a memo if they are offline, and can then JOIN even if the group isn't open. An invitation expires after a while (14 days unless the network set it otherwise); UNINVITE withdraws it."
-msgstr "Προσκαλεί έναν λογαριασμό στην ομάδα (χρειάζεται +i). Ενημερώνεται, ή λαμβάνει memo αν είναι εκτός σύνδεσης, και μπορεί μετά να κάνει JOIN ακόμη κι αν η ομάδα δεν είναι ανοιχτή. Μια πρόσκληση λήγει μετά από λίγο (14 ημέρες, εκτός αν το δίκτυο όρισε άλλο)· το \002UNINVITE\002 την ανακαλεί."
+msgstr "Προσκαλεί έναν λογαριασμό στην ομάδα (χρειάζεται +i). Ενημερώνεται, ή λαμβάνει memo αν είναι εκτός σύνδεσης, και μπορεί μετά να κάνει JOIN ακόμη κι αν η ομάδα δεν είναι ανοιχτή. Μια πρόσκληση λήγει μετά από λίγο (14 ημέρες, εκτός αν το δίκτυο όρισε άλλο)· το UNINVITE την ανακαλεί."
 
 #: ../modules/botserv/bs_kick.cpp
 msgid "Italics kicker"
@@ -6736,6 +6736,11 @@ msgstr "Καμία θέση στη λίστα προσφερόμενων hosts �
 #: ../modules/operserv/os_notify.cpp
 msgid "No matching entries on the notify list."
 msgstr "Καμία εγγραφή που ταιριάζει στη λίστα notify."
+
+#: ../modules/groupserv/groupserv.cpp
+#, c-format
+msgid "No memo could be sent to %s: their memo box is full."
+msgstr "Δεν ήταν δυνατή η αποστολή υπομνήματος στον/στην %s: το γραμματοκιβώτιό του/της είναι γεμάτο."
 
 #: ../modules/memoserv/ms_cancel.cpp
 msgid "No memo was cancelable."
@@ -9104,7 +9109,7 @@ msgstr "Το διάστημα πρέπει να είναι από %s έως %s, 
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
 msgid "The invitation of %s to %s has been removed."
-msgstr "Η πρόσκληση του \002%s\002 στο \002%s\002 αφαιρέθηκε."
+msgstr "Η πρόσκληση του %s στο %s αφαιρέθηκε."
 
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
@@ -9420,7 +9425,7 @@ msgstr "Δεν υπάρχει μπλοκ ρυθμίσεων %s."
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
 msgid "There is no such invitation to %s."
-msgstr "Δεν υπάρχει τέτοια πρόσκληση στο \002%s\002."
+msgstr "Δεν υπάρχει τέτοια πρόσκληση στο %s."
 
 #: ../modules/chanserv/cs_mode.cpp
 #, c-format

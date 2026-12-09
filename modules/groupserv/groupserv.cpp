@@ -206,16 +206,22 @@ struct GroupType final
 		}
 
 		g->invited.clear();
+		bool upgraded = false;
 		spacesepstream invited(data.Load("invited"));
 		for (Warden::string token; invited.GetToken(token); )
 		{
-			// id:time; older databases have just the id.
+			// id:time; older databases have just the id. Save those back with
+			// a time so they don't get a new one at every start.
 			const auto colon = token.find(':');
+			if (colon == Warden::string::npos)
+				upgraded = true;
 			const auto id = token.substr(0, colon);
 			const auto when = colon == Warden::string::npos ? Warden::CurTime : Warden::Convert<time_t>(token.substr(colon + 1), Warden::CurTime);
 			if (auto *nc = NickCore::FindId(Warden::Convert<uint64_t>(id, 0)))
 				g->invited[nc] = when;
 		}
+		if (upgraded)
+			g->QueueUpdate();
 
 		return g;
 	}
@@ -871,10 +877,25 @@ public:
 
 		if (!told && MemoServ::service)
 		{
-			const auto text = Warden::Format(Language::Translate(nc, _("%s invited you to the group %s. To join it, type %s.")), source.GetNick().c_str(), g->name.c_str(), joincmd.c_str());
-			// From the inviter, not forced, so their ignore list and a full
-			// memo box apply as to any memo.
-			MemoServ::service->Send(source.GetNick(), nc->display, text, false);
+			// The recipient's ignore list and memo limit apply, but not the
+			// inviter's MemoServ send delay: inviting is not sending memos.
+			bool ischan = false;
+			auto *mi = MemoInfo::GetMemoInfo(nc->display, ischan);
+			auto *su = source.GetUser();
+			const bool ignored = mi && su && mi->HasIgnore(su);
+			const bool full = !mi || !mi->memomax || (mi->memomax > 0 && mi->memos->size() >= static_cast<unsigned>(mi->memomax));
+			if (full)
+				source.Reply(_("No memo could be sent to \002%s\002: their memo box is full."), nc->display.c_str());
+			else if (!ignored)
+			{
+				const auto text = Warden::Format(Language::Translate(nc, _("%s invited you to the group %s. To join it, type %s.")), source.GetNick().c_str(), g->name.c_str(), joincmd.c_str());
+				// A forced send still marks the sender as having just sent a
+				// memo; keep the inviter's own MemoServ delay untouched.
+				const auto lastmemosend = su ? su->lastmemosend : 0;
+				MemoServ::service->Send(source.GetNick(), nc->display, text, true);
+				if (su)
+					su->lastmemosend = lastmemosend;
+			}
 		}
 	}
 

@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 16:40+0100\n"
+"POT-Creation-Date: 2026-12-09 15:40+0100\n"
 "PO-Revision-Date: 2025-10-21 11:42+0100\n"
 "Last-Translator: CaPaCuL <capacul@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -819,10 +819,10 @@ msgstr "!group seçenek [değer]"
 msgid "!group [account [changes]]"
 msgstr "!group [hesap [değişiklikler]]"
 
-#: ../modules/groupserv/groupserv.cpp
 #
+#: ../modules/groupserv/groupserv.cpp
 msgid "!group [account]"
-msgstr "\037!group\037 [\037hesap\037]"
+msgstr "!group [hesap]"
 
 #: ../modules/groupserv/groupserv.cpp
 msgid "!group [key]"
@@ -5327,10 +5327,10 @@ msgstr "Bir hesabı gruba davet et"
 msgid "Invite you or an optionally specified nick into a channel"
 msgstr "Bir kanala sizi ya da isteğe bağlı olarak belirtilen bir rumuzu davet et"
 
-#: ../modules/groupserv/groupserv.cpp
 #
+#: ../modules/groupserv/groupserv.cpp
 msgid "Invites an account to the group (needs +i). They are told, or sent a memo if they are offline, and can then JOIN even if the group isn't open. An invitation expires after a while (14 days unless the network set it otherwise); UNINVITE withdraws it."
-msgstr "Bir hesabı gruba davet eder (+i gerekir). Kendisine bildirilir veya çevrimdışıysa not gönderilir; ardından grup açık olmasa bile JOIN yapabilir. Bir davet bir süre sonra sona erer (ağ başka bir şey ayarlamadıysa 14 gün); \002UNINVITE\002 daveti geri çeker."
+msgstr "Bir hesabı gruba davet eder (+i gerekir). Kendisine bildirilir veya çevrimdışıysa not gönderilir; ardından grup açık olmasa bile JOIN yapabilir. Bir davet bir süre sonra sona erer (ağ başka bir şey ayarlamadıysa 14 gün); UNINVITE daveti geri çeker."
 
 #: ../modules/botserv/bs_kick.cpp
 msgid "Italics kicker"
@@ -6737,6 +6737,11 @@ msgstr "Host teklif listesinde eşleşen girdi yok."
 #: ../modules/operserv/os_notify.cpp
 msgid "No matching entries on the notify list."
 msgstr "Notify listesinde eşleşen girdi yok."
+
+#: ../modules/groupserv/groupserv.cpp
+#, c-format
+msgid "No memo could be sent to %s: their memo box is full."
+msgstr "%s kullanıcısına not gönderilemedi: not kutusu dolu."
 
 #: ../modules/memoserv/ms_cancel.cpp
 msgid "No memo was cancelable."
@@ -9103,7 +9108,7 @@ msgstr "Aralık %s ile %s arasında olmalıdır, örneğin 30s veya 2m."
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
 msgid "The invitation of %s to %s has been removed."
-msgstr "\002%s\002 hesabının \002%s\002 grubuna daveti kaldırıldı."
+msgstr "%s hesabının %s grubuna daveti kaldırıldı."
 
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
@@ -9419,7 +9424,7 @@ msgstr "%s gibi bir yapılandırma bloğu yok."
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
 msgid "There is no such invitation to %s."
-msgstr "\002%s\002 için böyle bir davet yok."
+msgstr "%s için böyle bir davet yok."
 
 #: ../modules/chanserv/cs_mode.cpp
 #, c-format

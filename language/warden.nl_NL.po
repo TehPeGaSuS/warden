@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 16:40+0100\n"
+"POT-Creation-Date: 2026-12-09 15:40+0100\n"
 "PO-Revision-Date: 2025-02-23 03:23+0100\n"
 "Last-Translator: Robby <robby@chatbelgie.be>\n"
 "Language-Team: Dutch\n"
@@ -819,10 +819,10 @@ msgstr "!group optie [waarde]"
 msgid "!group [account [changes]]"
 msgstr "!group [account [wijzigingen]]"
 
-#: ../modules/groupserv/groupserv.cpp
 #
+#: ../modules/groupserv/groupserv.cpp
 msgid "!group [account]"
-msgstr "\037!group\037 [\037account\037]"
+msgstr "!group [account]"
 
 #: ../modules/groupserv/groupserv.cpp
 msgid "!group [key]"
@@ -5322,10 +5322,10 @@ msgstr "Een account uitnodigen voor een groep"
 msgid "Invite you or an optionally specified nick into a channel"
 msgstr "Nodig jezelf of een optioneel opgegeven nick uit in een kanaal"
 
-#: ../modules/groupserv/groupserv.cpp
 #
+#: ../modules/groupserv/groupserv.cpp
 msgid "Invites an account to the group (needs +i). They are told, or sent a memo if they are offline, and can then JOIN even if the group isn't open. An invitation expires after a while (14 days unless the network set it otherwise); UNINVITE withdraws it."
-msgstr "Nodigt een account uit voor de groep (vereist +i). Die krijgt een melding, of een memo als die offline is, en kan dan JOIN gebruiken, ook als de groep niet open is. Een uitnodiging verloopt na een tijd (14 dagen, tenzij het netwerk anders heeft ingesteld); \002UNINVITE\002 trekt haar in."
+msgstr "Nodigt een account uit voor de groep (vereist +i). Die krijgt een melding, of een memo als die offline is, en kan dan JOIN gebruiken, ook als de groep niet open is. Een uitnodiging verloopt na een tijd (14 dagen, tenzij het netwerk anders heeft ingesteld); UNINVITE trekt haar in."
 
 #: ../modules/botserv/bs_kick.cpp
 msgid "Italics kicker"
@@ -6732,6 +6732,11 @@ msgstr "Geen overeenkomende vermeldingen op de lijst met aangeboden hosts."
 #: ../modules/operserv/os_notify.cpp
 msgid "No matching entries on the notify list."
 msgstr "Geen overeenkomende vermeldingen op de notify-lijst."
+
+#: ../modules/groupserv/groupserv.cpp
+#, c-format
+msgid "No memo could be sent to %s: their memo box is full."
+msgstr "Er kon geen memo naar %s worden gestuurd: hun memobox is vol."
 
 #: ../modules/memoserv/ms_cancel.cpp
 msgid "No memo was cancelable."
@@ -9093,7 +9098,7 @@ msgstr "Het interval moet tussen %s en %s liggen, bijvoorbeeld 30s of 2m."
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
 msgid "The invitation of %s to %s has been removed."
-msgstr "De uitnodiging van \002%s\002 voor \002%s\002 is verwijderd."
+msgstr "De uitnodiging van %s voor %s is verwijderd."
 
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
@@ -9409,7 +9414,7 @@ msgstr "Onbestaand configuratie blok %s."
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
 msgid "There is no such invitation to %s."
-msgstr "Er is geen zulke uitnodiging voor \002%s\002."
+msgstr "Er is geen zulke uitnodiging voor %s."
 
 #: ../modules/chanserv/cs_mode.cpp
 #, c-format

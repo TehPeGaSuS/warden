@@ -22,6 +22,12 @@ Release candidate 1 (1.0.2-rc1) released on 2026-12-08.
   it. `BLOCK LIST` is numbered and takes a from-to range.
 
 ### Fixes:
+* A GroupServ invitation memo no longer counts towards the inviter's MemoServ
+  `senddelay`, so inviting several offline accounts in a row sends every memo,
+  and the inviter is told when a memo can't be sent because the memo box is
+  full. Invitations saved before 1.0.2-rc1 keep the time they were first loaded.
+* MemoServ SEND and RSEND show the right waiting time when `senddelay` is
+  written with a unit (e.g. `30s`), not a negative one.
 * List modes such as extbans are sent in their wrapped form when services
   rejoin channels after an uplink connection loss (ported from Anope
   2e600ab9a, anope/anope#635).

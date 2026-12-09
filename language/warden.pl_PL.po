@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 16:40+0100\n"
+"POT-Creation-Date: 2026-12-09 15:40+0100\n"
 "PO-Revision-Date: 2024-02-22 16:42+0000\n"
 "Last-Translator: k4be <k4be@pirc.pl>\n"
 "Language-Team: Polish\n"
@@ -828,10 +828,10 @@ msgstr "!group opcja [wartość]"
 msgid "!group [account [changes]]"
 msgstr "!group [konto [zmiany]]"
 
-#: ../modules/groupserv/groupserv.cpp
 #
+#: ../modules/groupserv/groupserv.cpp
 msgid "!group [account]"
-msgstr "\037!group\037 [\037konto\037]"
+msgstr "!group [konto]"
 
 #: ../modules/groupserv/groupserv.cpp
 msgid "!group [key]"
@@ -5353,10 +5353,10 @@ msgstr "Zaproś konto do grupy"
 msgid "Invite you or an optionally specified nick into a channel"
 msgstr "Zaprasza Ciebie lub opcjonalnie podany nick na kanał"
 
-#: ../modules/groupserv/groupserv.cpp
 #
+#: ../modules/groupserv/groupserv.cpp
 msgid "Invites an account to the group (needs +i). They are told, or sent a memo if they are offline, and can then JOIN even if the group isn't open. An invitation expires after a while (14 days unless the network set it otherwise); UNINVITE withdraws it."
-msgstr "Zaprasza konto do grupy (wymaga +i). Zostanie o tym powiadomione lub otrzyma memo, jeśli jest offline, i może wtedy użyć JOIN, nawet jeśli grupa nie jest otwarta. Zaproszenie wygasa po pewnym czasie (14 dni, chyba że sieć ustawiła inaczej); \002UNINVITE\002 je wycofuje."
+msgstr "Zaprasza konto do grupy (wymaga +i). Zostanie o tym powiadomione lub otrzyma memo, jeśli jest offline, i może wtedy użyć JOIN, nawet jeśli grupa nie jest otwarta. Zaproszenie wygasa po pewnym czasie (14 dni, chyba że sieć ustawiła inaczej); UNINVITE je wycofuje."
 
 #: ../modules/botserv/bs_kick.cpp
 msgid "Italics kicker"
@@ -6765,6 +6765,11 @@ msgstr "Brak pasujących wpisów na liście oferowanych vhostów."
 #: ../modules/operserv/os_notify.cpp
 msgid "No matching entries on the notify list."
 msgstr "Brak pasujących wpisów na liście notify."
+
+#: ../modules/groupserv/groupserv.cpp
+#, c-format
+msgid "No memo could be sent to %s: their memo box is full."
+msgstr "Nie udało się wysłać notatki do %s: jego skrzynka notatek jest pełna."
 
 #: ../modules/memoserv/ms_cancel.cpp
 msgid "No memo was cancelable."
@@ -9129,7 +9134,7 @@ msgstr "Odstęp musi wynosić od %s do %s, np. 30s lub 2m."
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
 msgid "The invitation of %s to %s has been removed."
-msgstr "Zaproszenie \002%s\002 do \002%s\002 zostało usunięte."
+msgstr "Zaproszenie %s do %s zostało usunięte."
 
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
@@ -9450,7 +9455,7 @@ msgstr "Nie ma bloku konfiguracyjnego %s."
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
 msgid "There is no such invitation to %s."
-msgstr "Nie ma takiego zaproszenia do \002%s\002."
+msgstr "Nie ma takiego zaproszenia do %s."
 
 #: ../modules/chanserv/cs_mode.cpp
 #, c-format

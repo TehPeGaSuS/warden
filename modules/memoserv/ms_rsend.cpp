@@ -61,7 +61,7 @@ public:
 			else if (result == MemoServ::MEMO_TOO_FAST)
 			{
 				auto lastmemosend = source.GetUser() ? source.GetUser()->lastmemosend : 0;
-				auto waitperiod = (lastmemosend + Config->GetModule("memoserv").Get<unsigned long>("senddelay")) -  Warden::CurTime;
+				auto waitperiod = (lastmemosend + Config->GetModule("memoserv").Get<time_t>("senddelay")) -  Warden::CurTime;
 				source.Reply(_("Please wait %s before using the %s command again."), Warden::Duration(waitperiod, source.GetAccount()).c_str(), source.command.nobreak().c_str());
 			}
 			else if (result == MemoServ::MEMO_TARGET_FULL)

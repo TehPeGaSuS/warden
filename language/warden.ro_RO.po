@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 16:40+0100\n"
+"POT-Creation-Date: 2026-12-09 15:40+0100\n"
 "PO-Revision-Date: 2026-09-27 17:00+0100\n"
 "Last-Translator: Cristian Anghel <kidprotect-cristian@yahoo.com>\n"
 "Language-Team: Romanian\n"
@@ -820,10 +820,10 @@ msgstr "!group opțiune [valoare]"
 msgid "!group [account [changes]]"
 msgstr "!group [cont [modificări]]"
 
-#: ../modules/groupserv/groupserv.cpp
 #
+#: ../modules/groupserv/groupserv.cpp
 msgid "!group [account]"
-msgstr "\037!group\037 [\037cont\037]"
+msgstr "!group [cont]"
 
 #: ../modules/groupserv/groupserv.cpp
 msgid "!group [key]"
@@ -5321,10 +5321,10 @@ msgstr "Invită un cont într-un grup"
 msgid "Invite you or an optionally specified nick into a channel"
 msgstr "Vă invitați într-un canal pe dumneavoastră, sau pe un pseudonim specificat opțional"
 
-#: ../modules/groupserv/groupserv.cpp
 #
+#: ../modules/groupserv/groupserv.cpp
 msgid "Invites an account to the group (needs +i). They are told, or sent a memo if they are offline, and can then JOIN even if the group isn't open. An invitation expires after a while (14 days unless the network set it otherwise); UNINVITE withdraws it."
-msgstr "Invită un cont în grup (necesită +i). Titularul este anunțat sau primește o misivă dacă este deconectat și poate apoi folosi JOIN chiar dacă grupul nu este deschis. O invitație expiră după un timp (14 zile, dacă rețeaua nu a setat altfel); \002UNINVITE\002 o retrage."
+msgstr "Invită un cont în grup (necesită +i). Titularul este anunțat sau primește o misivă dacă este deconectat și poate apoi folosi JOIN chiar dacă grupul nu este deschis. O invitație expiră după un timp (14 zile, dacă rețeaua nu a setat altfel); UNINVITE o retrage."
 
 #: ../modules/botserv/bs_kick.cpp
 msgid "Italics kicker"
@@ -6729,6 +6729,11 @@ msgstr "Nu există intrări corespunzătoare în lista de oferte pentru gazde."
 #: ../modules/operserv/os_notify.cpp
 msgid "No matching entries on the notify list."
 msgstr "Nicio intrare corespunzătoare în lista notify."
+
+#: ../modules/groupserv/groupserv.cpp
+#, c-format
+msgid "No memo could be sent to %s: their memo box is full."
+msgstr "Nu s-a putut trimite niciun memo către %s: căsuța de memo-uri este plină."
 
 #: ../modules/memoserv/ms_cancel.cpp
 msgid "No memo was cancelable."
@@ -9090,7 +9095,7 @@ msgstr "Intervalul trebuie să fie între %s și %s, de exemplu 30s sau 2m."
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
 msgid "The invitation of %s to %s has been removed."
-msgstr "Invitația lui \002%s\002 în \002%s\002 a fost eliminată."
+msgstr "Invitația lui %s în %s a fost eliminată."
 
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
@@ -9406,7 +9411,7 @@ msgstr "Nu există un astfel de bloc de configurare %s."
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
 msgid "There is no such invitation to %s."
-msgstr "Nu există o astfel de invitație în \002%s\002."
+msgstr "Nu există o astfel de invitație în %s."
 
 #: ../modules/chanserv/cs_mode.cpp
 #, c-format
