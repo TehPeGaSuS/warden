@@ -22,6 +22,9 @@ Release candidate 2 (1.0.2-rc2) released on 2026-12-09; release candidate 1
   The block follows the account, so grouping or `SET DISPLAY` doesn't avoid
   it. `BLOCK LIST` is numbered and takes a from-to range.
 
+* Updated the Windows dependencies (OpenSSL 3.6.3, PCRE2 10.49, SQLite 3.55.0,
+  libgettext 1.0).
+
 ### Fixes:
 * A GroupServ invitation memo no longer counts towards the inviter's MemoServ
   `senddelay`, so inviting several offline accounts in a row sends every memo,
