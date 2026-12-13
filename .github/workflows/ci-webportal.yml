@@ -1,0 +1,25 @@
+name: Web portal CI
+on:
+  pull_request:
+    paths:
+      - 'webportal/**'
+      - '.github/workflows/ci-webportal.yml'
+  push:
+    branches:
+      - '**'
+    paths:
+      - 'webportal/**'
+      - '.github/workflows/ci-webportal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the PHP syntax
+        run: |-
+          php --version
+          find webportal -name '*.php' -print0 | xargs -0 -n1 php -l
