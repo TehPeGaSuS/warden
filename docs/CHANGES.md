@@ -24,6 +24,9 @@ Release candidate 3 (1.0.2-rc3) released on 2026-12-12; release candidate 2
 
 * Updated the Windows dependencies (OpenSSL 3.6.3, PCRE2 10.49, SQLite 3.55.0,
   libgettext 1.0).
+* Without webcpanel, mail:weburl now gives emails a {link} to an external web
+  portal's confirmation pages (confirm-register.php, confirm-email.php and
+  reset-password.php under that address), such as warden-webportal.
 
 ### Fixes:
 * A GroupServ invitation memo no longer counts towards the inviter's MemoServ
