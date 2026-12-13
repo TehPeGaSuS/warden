@@ -41,6 +41,9 @@ release candidate 1 (1.0.2-rc1) on 2026-12-08.
   a warning.
 
 ### Fixes:
+* NickServ CERT ADD by an oper for another account now checks the fingerprint
+  like a user's own, instead of storing anything given (extra words included)
+  as one, and stores it normalised; CERT DEL finds it either way.
 * A GroupServ invitation memo no longer counts towards the inviter's MemoServ
   `senddelay`, so inviting several offline accounts in a row sends every memo,
   and the inviter is told when a memo can't be sent because the memo box is

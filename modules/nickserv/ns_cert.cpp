@@ -386,9 +386,22 @@ private:
 			return;
 		}
 
-		const auto certfp = FindFingerprint(source, params, nc, false);
+		auto certfp = FindFingerprint(source, params, nc, false);
 		if (certfp.empty())
 			return;
+
+		// A fingerprint given by an oper for another account: check it like
+		// a pending one, so stray words aren't stored as part of it.
+		if (params.size() > 1)
+		{
+			const auto given = certfp;
+			certfp = NormaliseFingerprint(given);
+			if (certfp.length() < 32 || certfp.find_first_not_of("0123456789abcdef") != Warden::string::npos)
+			{
+				source.Reply(_("\002%s\002 is not a valid certificate fingerprint."), given.c_str());
+				return;
+			}
+		}
 
 		auto *cl = nc->Require<NickServ::CertList>(NICKSERV_CERT_EXT);
 		const auto max = Config->GetModule(this->owner).Get<unsigned>("max", "5");
@@ -436,7 +449,10 @@ private:
 		});
 		const auto removed = pendingend != pendingcerts.end();
 		pendingcerts.erase(pendingend, pendingcerts.end());
-		if (removed && !cl->FindCert(certfp))
+		// Stored as given (older entries), or normalised like the ones added
+		// since fingerprints are checked.
+		const auto storedfp = cl->FindCert(certfp) ? certfp : pendingfp;
+		if (removed && !cl->FindCert(storedfp))
 		{
 			cl->Check();
 			Log(nc == source.GetAccount() ? LOG_COMMAND : LOG_ADMIN, source, this) << "to DELETE pending certificate fingerprint " << pendingfp << " from " << nc->display;
@@ -444,16 +460,16 @@ private:
 			return;
 		}
 
-		if (!cl->FindCert(certfp))
+		if (!cl->FindCert(storedfp))
 		{
 			source.Reply(_("\002%s\002 not found on %s's certificate list."), certfp.c_str(), nc->display.c_str());
 			return;
 		}
 
-		cl->EraseCert(certfp);
+		cl->EraseCert(storedfp);
 		cl->Check();
-		Log(nc == source.GetAccount() ? LOG_COMMAND : LOG_ADMIN, source, this) << "to DELETE certificate fingerprint " << certfp << " from " << nc->display;
-		source.Reply(_("\002%s\002 deleted from %s's certificate list."), certfp.c_str(), nc->display.c_str());
+		Log(nc == source.GetAccount() ? LOG_COMMAND : LOG_ADMIN, source, this) << "to DELETE certificate fingerprint " << storedfp << " from " << nc->display;
+		source.Reply(_("\002%s\002 deleted from %s's certificate list."), storedfp.c_str(), nc->display.c_str());
 	}
 
 	void DoList(CommandSource &source, const std::vector<Warden::string> &params, bool full)
