@@ -24,15 +24,20 @@ Release candidate 3 (1.0.2-rc3) released on 2026-12-12; release candidate 2
 
 * Updated the Windows dependencies (OpenSSL 3.6.3, PCRE2 10.49, SQLite 3.55.0,
   libgettext 1.0).
-* Without webcpanel, mail:weburl now gives emails a {link} to an external web
-  portal's confirmation pages (confirm-register.php, confirm-email.php and
-  reset-password.php under that address), such as warden-webportal.
+* Added a web portal (webportal/), the replacement for webcpanel: a PHP site
+  served by your own web server that talks to Warden over JSON-RPC. Users
+  manage their account, certificates, memos, vhost requests and channels
+  (access, akick, settings, modes, drop); opers manage AKILLs. Every change
+  asks for confirmation, and it has a light and a dark theme.
+* Without webcpanel, mail:weburl now gives emails a {link} to the web portal's
+  confirmation pages (confirm-register.php, confirm-email.php and
+  reset-password.php under that address).
 
 ### Changes:
 
 * The webcpanel module is deprecated and will be removed in a future release.
-  Its replacement is warden-webportal, a separate web portal that talks to
-  Warden over JSON-RPC. Loading webcpanel now logs a warning.
+  Its replacement is the web portal in webportal/. Loading webcpanel now logs
+  a warning.
 
 ### Fixes:
 * A GroupServ invitation memo no longer counts towards the inviter's MemoServ

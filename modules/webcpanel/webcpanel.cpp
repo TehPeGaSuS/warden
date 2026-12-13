@@ -69,7 +69,7 @@ public:
 		operserv_akill("OperServ", "/operserv/akill")
 	{
 		Log(this) << "webcpanel is deprecated and will be removed in a future release; "
-			"use warden-webportal (a separate web portal built on JSON-RPC) instead";
+			"use the web portal in webportal/ (served by your web server, talking JSON-RPC) instead";
 
 		me = this;
 

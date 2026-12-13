@@ -14,8 +14,8 @@
 // Confirmation links for emails. The webcpanel module provides this service:
 // Create() stores a random token for a pending confirmation and returns the
 // link to put in the email, which opens a page with a Confirm button. Without
-// webcpanel, the links point at the pages of an external web portal (such as
-// warden-webportal) under mail:weburl, carrying the nick and the code.
+// webcpanel, the links point at the pages of the web portal (webportal/ in
+// the source tree) under mail:weburl, carrying the nick and the code.
 
 namespace WebLink
 {
