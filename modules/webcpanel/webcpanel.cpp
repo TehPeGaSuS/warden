@@ -68,6 +68,8 @@ public:
 		chanserv_modes("ChanServ", "/chanserv/modes"), chanserv_drop("ChanServ", "/chanserv/drop"), memoserv_memos("MemoServ", "/memoserv/memos"), hostserv_request("HostServ", "/hostserv/request"),
 		operserv_akill("OperServ", "/operserv/akill")
 	{
+		Log(this) << "webcpanel is deprecated and will be removed in a future release; "
+			"use warden-webportal (a separate web portal built on JSON-RPC) instead";
 
 		me = this;
 

@@ -28,6 +28,12 @@ Release candidate 3 (1.0.2-rc3) released on 2026-12-12; release candidate 2
   portal's confirmation pages (confirm-register.php, confirm-email.php and
   reset-password.php under that address), such as warden-webportal.
 
+### Changes:
+
+* The webcpanel module is deprecated and will be removed in a future release.
+  Its replacement is warden-webportal, a separate web portal that talks to
+  Warden over JSON-RPC. Loading webcpanel now logs a warning.
+
 ### Fixes:
 * A GroupServ invitation memo no longer counts towards the inviter's MemoServ
   `senddelay`, so inviting several offline accounts in a row sends every memo,
