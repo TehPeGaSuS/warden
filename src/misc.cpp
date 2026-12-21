@@ -169,6 +169,32 @@ void ListFormatter::SendTo(CommandSource &source)
 		SendFixed(source);
 }
 
+namespace
+{
+	// A row too long for linelength (e.g. a long topic) wraps with the same
+	// two-space indent as a list continuation line, not at the left edge.
+	void SendRow(CommandSource &source, const Warden::string &row, size_t max_length)
+	{
+		if ((row.utf8length() <= max_length && row.length() <= LineWrapper::MAX_BYTES) || max_length <= 2)
+		{
+			source.Reply(row);
+			return;
+		}
+
+		LineWrapper lw(row, max_length - 2);
+		Warden::string line;
+		for (auto first = true; lw.GetLine(line); first = false)
+		{
+			if (first)
+				source.Reply(line);
+			else if (!line.empty() && line[0] == '\x11')
+				source.Reply("\x11  " + line.substr(1)); // Keep the indent inside monospace.
+			else
+				source.Reply("  " + line);
+		}
+	}
+}
+
 void ListFormatter::SendFixed(CommandSource &source)
 {
 	const auto *monospace = source.nc && source.GetAccount()->HasExt("NS_MONOSPACE") ? "\021" : "";
@@ -197,14 +223,14 @@ void ListFormatter::SendFixed(CommandSource &source)
 	for (const auto &column : columns)
 	{
 		tcolumns.emplace_back(Language::Translate(this->nc, column.c_str()));
-		lengths[column] = tcolumns.back().length();
+		lengths[column] = tcolumns.back().utf8length();
 	}
 	for (auto &entry : this->entries)
 	{
 		for (const auto &column : columns)
 		{
-			if (entry[column].length() > lengths[column])
-				lengths[column] = entry[column].length();
+			if (entry[column].utf8length() > lengths[column])
+				lengths[column] = entry[column].utf8length();
 		}
 	}
 
@@ -239,12 +265,14 @@ void ListFormatter::SendFixed(CommandSource &source)
 				s += "  ";
 			s += tcolumns[i];
 			if (i + 1 != columns.size())
-				for (unsigned j = tcolumns[i].length(); j < lengths[columns[i]]; ++j)
+				for (auto j = tcolumns[i].utf8length(); j < lengths[columns[i]]; ++j)
 					s += " ";
 		}
 		source.Reply(s);
 	}
 
+	// A row still too long (e.g. a long topic) wraps with the same indent as
+	// a continuation line instead of starting at the left edge.
 	for (auto &entry : this->entries)
 	{
 		Warden::string s = monospace;
@@ -258,17 +286,17 @@ void ListFormatter::SendFixed(CommandSource &source)
 					rest = !entry[columns[k]].empty();
 				if (!rest)
 					break;
-				source.Reply(s);
+				SendRow(source, s, max_length);
 				s = Warden::Format("%s  ", monospace);
 			}
 			else if (!s.empty())
 				s += "  ";
 			s += entry[columns[j]];
 			if (j + 1 != columns.size())
-				for (unsigned k = entry[columns[j]].length(); k < lengths[columns[j]]; ++k)
+				for (auto k = entry[columns[j]].utf8length(); k < lengths[columns[j]]; ++k)
 					s += " ";
 		}
-		source.Reply(s);
+		SendRow(source, s, max_length);
 	}
 }
 
@@ -286,7 +314,8 @@ void ListFormatter::SendFlexible(CommandSource &source)
 
 		const auto row = this->flexiblerow(entry);
 		const auto *translated_row = Language::Translate(this->nc, row.c_str());
-		source.Reply(Warden::Template(translated_row, variables));
+		SendRow(source, Warden::Template(translated_row, variables),
+			Config->GetBlock("options").Get<size_t>("linelength", "100"));
 	}
 }
 
@@ -503,7 +532,9 @@ bool LineWrapper::GetLine(Warden::string &out)
 	size_t idx = 0;
 	for ( ; idx < text.length(); ++idx)
 	{
-		if (current_length >= max_length)
+		// Only stop at the start of a character, never inside a multibyte one.
+		const auto char_start = (static_cast<unsigned char>(text[idx]) & 0xC0) != 0x80;
+		if (char_start && (current_length >= max_length || out.length() >= MAX_BYTES))
 		{
 			// Formatting since the last space moves to the next line with the
 			// rest of the word; with no space, the word is cut here and keeps it.
@@ -611,7 +642,9 @@ bool LineWrapper::GetLine(Warden::string &out)
 			}
 
 			default: // Non-formatting character.
-				current_length++;
+				// UTF-8 continuation bytes are part of the previous character.
+				if ((static_cast<unsigned char>(chr) & 0xC0) != 0x80)
+					current_length++;
 				out.push_back(chr);
 				break;
 		}

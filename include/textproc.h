@@ -166,6 +166,12 @@ private:
 	Warden::string text;
 
 public:
+	/** linelength counts characters, but a line of multibyte UTF-8 can still be
+	 * too long for the server: lines are also cut at this many bytes, which
+	 * leaves room for the ":nick!user@host NOTICE target :" prefix within 512.
+	 */
+	static constexpr size_t MAX_BYTES = 400;
+
 	LineWrapper(const Warden::string &t, size_t ml = 0);
 	bool GetLine(Warden::string &out);
 };
