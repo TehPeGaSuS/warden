@@ -175,13 +175,14 @@ namespace
 	// two-space indent as a list continuation line, not at the left edge.
 	void SendRow(CommandSource &source, const Warden::string &row, size_t max_length)
 	{
-		if ((row.utf8length() <= max_length && row.length() <= LineWrapper::MAX_BYTES) || max_length <= 2)
+		const auto max_bytes = LineWrapper::MessageBytes(source.service, source.GetUser());
+		if (row.utf8length() <= max_length && row.length() <= max_bytes)
 		{
 			source.Reply(row);
 			return;
 		}
 
-		LineWrapper lw(row, max_length - 2);
+		LineWrapper lw(row, max_length - 2, max_bytes - 2);
 		Warden::string line;
 		for (auto first = true; lw.GetLine(line); first = false)
 		{
@@ -236,7 +237,7 @@ void ListFormatter::SendFixed(CommandSource &source)
 
 	// Break before a column that would make the line too long, in the order
 	// the columns are shown.
-	const auto max_length = Config->GetBlock("options").Get<size_t>("linelength", "100");
+	const auto max_length = LineWrapper::ConfigLength();
 	// The last column (often free text such as a topic or reason) stays on the
 	// row if a useful amount of room is left; SendRow wraps its overflow.
 	static constexpr size_t min_last_width = 20;
@@ -322,7 +323,7 @@ void ListFormatter::SendFlexible(CommandSource &source)
 		const auto row = this->flexiblerow(entry);
 		const auto *translated_row = Language::Translate(this->nc, row.c_str());
 		SendRow(source, Warden::Template(translated_row, variables),
-			Config->GetBlock("options").Get<size_t>("linelength", "100"));
+			LineWrapper::ConfigLength());
 	}
 }
 
@@ -404,7 +405,7 @@ void ExampleWrapper::SendTo(CommandSource &source)
 	const auto flexible = sourcenc ? sourcenc->HasExt("NS_FLEXIBLE") : false;
 	const auto *monospace = !flexible && sourcenc && sourcenc->HasExt("NS_MONOSPACE") ? "\021" : "";
 
-	const auto max_length = Config->GetBlock("options").Get<size_t>("linelength", "100");
+	const auto max_length = LineWrapper::ConfigLength();
 
 	auto header = true;
 	for (const auto &entry : entries)
@@ -456,7 +457,9 @@ void HelpWrapper::SendTo(CommandSource &source)
 	const auto flexible = sourcenc ? sourcenc->HasExt("NS_FLEXIBLE") : false;
 	const auto *monospace = !flexible && sourcenc && sourcenc->HasExt("NS_MONOSPACE") ? "\021" : "";
 
-	const auto max_length = Config->GetBlock("options").Get<size_t>("linelength", "100") - longest - 8;
+	// Keep room for the description even when a command name is very long.
+	const auto base_length = LineWrapper::ConfigLength();
+	const auto max_length = base_length > longest + 28 ? base_length - longest - 8 : 20;
 
 	for (const auto &[entry_name, entry_desc] :  entries)
 	{
@@ -484,8 +487,30 @@ void HelpWrapper::SendTo(CommandSource &source)
 	}
 };
 
-LineWrapper::LineWrapper(const Warden::string &t, size_t ml)
-	: max_length(ml ? ml : Config->GetBlock("options").Get<size_t>("linelength", "100"))
+size_t LineWrapper::ConfigLength()
+{
+	const auto length = Config->GetBlock("options").Get<size_t>("linelength", "100");
+	if (!length)
+		return SIZE_MAX / 2; // No limit: only the server's byte limit applies.
+	return std::max<size_t>(length, 40);
+}
+
+size_t LineWrapper::MessageBytes(const User *source, const User *target)
+{
+	if (!source || !target)
+		return DEFAULT_MAX_BYTES;
+
+	// What the target's client receives; a little spare for a nick change on
+	// the way or a server that pads the prefix.
+	const auto mask = std::max(source->GetMask().length(), source->GetDisplayedMask().length());
+	const auto prefix = 1 + mask + 9 /* " PRIVMSG " */ + target->nick.length() + 2 /* " :" */;
+	const auto overhead = prefix + 2 /* CRLF */ + 16;
+	return overhead < 512 - 100 ? 512 - overhead : 100;
+}
+
+LineWrapper::LineWrapper(const Warden::string &t, size_t ml, size_t mb)
+	: max_length(ml ? ml : LineWrapper::ConfigLength())
+	, max_bytes(mb ? mb : DEFAULT_MAX_BYTES)
 	, text(t)
 {
 }
@@ -541,7 +566,7 @@ bool LineWrapper::GetLine(Warden::string &out)
 	{
 		// Only stop at the start of a character, never inside a multibyte one.
 		const auto char_start = (static_cast<unsigned char>(text[idx]) & 0xC0) != 0x80;
-		if (char_start && (current_length >= max_length || out.length() >= MAX_BYTES))
+		if (char_start && (current_length >= max_length || out.length() >= max_bytes))
 		{
 			// Formatting since the last space moves to the next line with the
 			// rest of the word; with no space, the word is cut here and keeps it.

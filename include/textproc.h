@@ -163,16 +163,25 @@ class CoreExport LineWrapper final
 private:
 	std::vector<Warden::string> formatting;
 	const size_t max_length;
+	const size_t max_bytes;
 	Warden::string text;
 
 public:
-	/** linelength counts characters, but a line of multibyte UTF-8 can still be
-	 * too long for the server: lines are also cut at this many bytes, which
-	 * leaves room for the ":nick!user@host NOTICE target :" prefix within 512.
-	 */
-	static constexpr size_t MAX_BYTES = 400;
+	/** Byte limit used when the sender and target aren't known. */
+	static constexpr size_t DEFAULT_MAX_BYTES = 400;
 
-	LineWrapper(const Warden::string &t, size_t ml = 0);
+	/** The configured options:linelength in characters: never less than 40,
+	 * and 0 means no limit (lines are then only cut to fit the server).
+	 */
+	static size_t ConfigLength();
+
+	/** How many bytes of text fit in one message from source to target: 512
+	 * less the line ending and the ":nick!user@host PRIVMSG target :" prefix
+	 * the target receives. Either may be null, giving DEFAULT_MAX_BYTES.
+	 */
+	static size_t MessageBytes(const User *source, const User *target);
+
+	LineWrapper(const Warden::string &t, size_t ml = 0, size_t mb = 0);
 	bool GetLine(Warden::string &out);
 };
 

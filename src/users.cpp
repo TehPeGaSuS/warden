@@ -334,7 +334,7 @@ namespace
 {
 	void SendMessageInternal(BotInfo *source, User *target, const Warden::string &msg, const Warden::map<Warden::string> &tags)
 	{
-		LineWrapper lw(Language::Translate(target, msg.c_str()));
+		LineWrapper lw(Language::Translate(target, msg.c_str()), 0, LineWrapper::MessageBytes(source, target));
 		for (Warden::string line; lw.GetLine(line); )
 		{
 			if (target->ShouldPrivmsg())

@@ -43,11 +43,15 @@ release candidate 1 (1.0.2-rc1) on 2026-12-08.
 ### Fixes:
 * Long replies are no longer cut early when they contain non-ASCII text
   (accents, emoji, letters such as ᵧₐᵧ): linelength now counts characters,
-  not bytes, and lines are also kept under 400 bytes so the server never
-  truncates them. List columns line up with such text. In the fixed and
+  not bytes, and a line is also cut before it would go over the 512 bytes an
+  IRC message may have (worked out per message from the sender's mask and the
+  target's nick), so the server never truncates it. List columns line up with such text. In the fixed and
   monospace layouts the last column (e.g. the topic in /CS TOPICHISTORY) stays
   on the row with the others and only its overflow continues on an indented
   line, in every layout.
+* linelength = 0 no longer hangs services at full CPU on the first reply: it
+  now means no limit, and lines are only cut where the 512 bytes require it.
+  Values from 1 to 39 are treated as 40.
 * NickServ CERT ADD by an oper for another account now checks the fingerprint
   like a user's own, instead of storing anything given (extra words included)
   as one, and stores it normalised; CERT DEL finds it either way.

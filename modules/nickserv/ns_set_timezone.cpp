@@ -47,7 +47,7 @@ protected:
 		source.Reply(_("Available timezones in the \002%s\002 region:"),
 			timeregion->first.c_str());
 
-		const auto max_length = Config->GetBlock("options").Get<size_t>("linelength", "100");
+		const auto max_length = LineWrapper::ConfigLength();
 		Warden::string buffer;
 		for (const auto &timezone : timeregion->second)
 		{
