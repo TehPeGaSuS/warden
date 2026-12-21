@@ -44,9 +44,10 @@ release candidate 1 (1.0.2-rc1) on 2026-12-08.
 * Long replies are no longer cut early when they contain non-ASCII text
   (accents, emoji, letters such as ᵧₐᵧ): linelength now counts characters,
   not bytes, and lines are also kept under 400 bytes so the server never
-  truncates them. List columns line up with such text, and a list row that is
-  still too long (e.g. a long topic in /CS TOPICHISTORY) continues on an
-  indented line in every layout.
+  truncates them. List columns line up with such text. In the fixed and
+  monospace layouts the last column (e.g. the topic in /CS TOPICHISTORY) stays
+  on the row with the others and only its overflow continues on an indented
+  line, in every layout.
 * NickServ CERT ADD by an oper for another account now checks the fingerprint
   like a user's own, instead of storing anything given (extra words included)
   as one, and stores it normalised; CERT DEL finds it either way.

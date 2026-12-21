@@ -237,11 +237,18 @@ void ListFormatter::SendFixed(CommandSource &source)
 	// Break before a column that would make the line too long, in the order
 	// the columns are shown.
 	const auto max_length = Config->GetBlock("options").Get<size_t>("linelength", "100");
+	// The last column (often free text such as a topic or reason) stays on the
+	// row if a useful amount of room is left; SendRow wraps its overflow.
+	static constexpr size_t min_last_width = 20;
 	size_t total_length = 0;
 	for (const auto &column : columns)
 	{
 		const auto width = lengths[column] + (total_length ? 2 : 0);
-		if (total_length && total_length + width > max_length)
+		const auto last = &column == &columns.back();
+		const auto fits = last
+			? total_length + 2 + std::min(lengths[column], min_last_width) <= max_length
+			: total_length + width <= max_length;
+		if (total_length && !fits)
 		{
 			breaks.insert(column);
 			total_length = 2 + lengths[column];
