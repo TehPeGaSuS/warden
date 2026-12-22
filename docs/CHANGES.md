@@ -41,6 +41,9 @@ release candidate 1 (1.0.2-rc1) on 2026-12-08.
   a warning.
 
 ### Fixes:
+* Accounts upgraded from Anope 2.0 data that had no registration date of their
+  own now take the date of their first nick, instead of keeping a date of zero
+  (ported from Anope 2dde4345e, anope/anope#638).
 * Long replies are no longer cut early when they contain non-ASCII text
   (accents, emoji, letters such as ᵧₐᵧ): linelength now counts characters,
   not bytes, and a line is also cut before it would go over the 512 bytes an

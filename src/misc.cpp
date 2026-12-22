@@ -697,7 +697,7 @@ bool LineWrapper::GetLine(Warden::string &out)
 		else
 		{
 			text.erase(0, last_space + 1);
-			out.erase(prefix_length + last_space);
+			out.erase(std::min(prefix_length + last_space, out.length()));
 		}
 	}
 	else
