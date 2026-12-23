@@ -6,6 +6,9 @@ Release candidate 4 (1.0.2-rc4) released on 2026-12-13; release candidate 3
 release candidate 1 (1.0.2-rc1) on 2026-12-08.
 
 ### Enhancements:
+* `ChanServ TOPICHISTORY #chan DEL entry-num` forgets one historical topic,
+  or several given as a list or a range (`DEL 2-4`, `DEL 1,3`). The numbers are
+  positions in the list, so the entries below a deleted one move up.
 * `OperServ FORCEID nick` (`os_forceid`, not loaded by default) identifies an
   online user to the registered nick they are using, without its password.
   Based on the third-party module by DukePyrolator and Andromeda. Suspended

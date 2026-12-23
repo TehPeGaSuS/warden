@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 15:40+0100\n"
+"POT-Creation-Date: 2026-12-23 18:41+0100\n"
 "PO-Revision-Date: 2024-11-25 01:32+0000\n"
 "Last-Translator: Val Lorentz <progval+git@progval.net>\n"
 "Language-Team: French\n"
@@ -942,6 +942,10 @@ msgstr "canal DEL masque"
 #: ../modules/chanserv/cs_entrymsg.cpp
 msgid "channel DEL num"
 msgstr "canal DEL num"
+
+#: ../modules/chanserv/cs_topichistory.cpp
+msgid "channel DEL {entry-num | list}"
+msgstr "canal DEL {numéro-entrée | liste}"
 
 #: ../modules/chanserv/cs_access.cpp ../modules/chanserv/cs_xop.cpp
 msgid "channel DEL {mask | entry-num | list}"
@@ -4067,6 +4071,13 @@ msgstr "Supprime le vhost de tous les pseudos d'un compte"
 msgid "Delete the vhost of another user"
 msgstr "Supprime le vhost d'un autre pseudo"
 
+#: ../modules/chanserv/cs_topichistory.cpp
+#, c-format
+msgid "Deleted %u entry from the topic history of %s."
+msgid_plural "Deleted %u entries from the topic history of %s."
+msgstr[0] "%u entrée supprimée de l'historique des sujets de %s."
+msgstr[1] "%u entrées supprimées de l'historique des sujets de %s."
+
 #: ../modules/botserv/bs_bot.cpp
 #, c-format
 msgid "Deleted %zu bots matching %s (%u configuration bots skipped)."
@@ -6694,6 +6705,11 @@ msgstr "Aucun utilisateur correspondant n'est actuellement en ligne."
 msgid "No matching entries currently online."
 msgstr "Aucune entrée correspondante actuellement en ligne."
 
+#: ../modules/chanserv/cs_topichistory.cpp
+#, c-format
+msgid "No matching entries in the topic history of %s."
+msgstr "Aucune entrée correspondante dans l'historique des sujets de %s."
+
 #: ../modules/global/gl_queue.cpp
 msgid "No matching entries in your message queue."
 msgstr "Aucune entrée correspondante dans votre file d'attente de messages."
@@ -8475,13 +8491,17 @@ msgstr "%zu/%zu correspondances affichées pour %s."
 msgid ""
 "Shows and restores the earlier topics of a channel that has TOPICHISTORY turned on (see %s). Up to %u earlier topics are kept.\n"
 "\n"
-"LIST shows them, numbered from the most recent. SET makes one of them the topic again, even if TOPICLOCK is on. CLEAR forgets them all.\n"
+"LIST shows them, numbered from the most recent. SET makes one of them the topic again, even if TOPICLOCK is on. DEL forgets one of them, or several given as a list or a range, such as 2-4 or 1,3. CLEAR forgets them all.\n"
+"\n"
+"The numbers are positions in the list, so deleting an entry moves the ones below it up: after DEL 2, entry 3 becomes entry 2. Deleting several at once in a single command avoids this.\n"
 "\n"
 "This needs the TOPIC privilege on the channel."
 msgstr ""
 "Affiche et restaure les sujets précédents d'un canal dont TOPICHISTORY est activé (voir %s). Jusqu'à %u sujets précédents sont conservés.\n"
 "\n"
-"LIST les affiche, numérotés à partir du plus récent. SET refait de l'un d'eux le sujet, même si TOPICLOCK est activé. CLEAR les efface tous.\n"
+"LIST les affiche, numérotés à partir du plus récent. SET refait de l'un d'eux le sujet, même si TOPICLOCK est activé. DEL en supprime un, ou plusieurs donnés sous forme de liste ou d'intervalle, par exemple 2-4 ou 1,3. CLEAR les efface tous.\n"
+"\n"
+"Les numéros sont des positions dans la liste : supprimer une entrée fait remonter celles qui se trouvent en dessous. Après DEL 2, l'entrée 3 devient l'entrée 2. En supprimer plusieurs d'un coup dans une seule commande évite cela.\n"
 "\n"
 "Cela nécessite le privilège TOPIC sur le canal."
 

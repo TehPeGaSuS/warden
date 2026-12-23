@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 15:40+0100\n"
+"POT-Creation-Date: 2026-12-23 18:41+0100\n"
 "PO-Revision-Date: 2010-09-19 20:34-0400\n"
 "Last-Translator: VisioN <vision@myirc.us>\n"
 "Language-Team: Greek\n"
@@ -941,6 +941,10 @@ msgstr "κανάλι DEL μάσκα"
 #: ../modules/chanserv/cs_entrymsg.cpp
 msgid "channel DEL num"
 msgstr "κανάλι DEL αριθμός"
+
+#: ../modules/chanserv/cs_topichistory.cpp
+msgid "channel DEL {entry-num | list}"
+msgstr "κανάλι DEL {αριθμός-εγγραφής | λίστα}"
 
 #: ../modules/chanserv/cs_access.cpp ../modules/chanserv/cs_xop.cpp
 msgid "channel DEL {mask | entry-num | list}"
@@ -4064,6 +4068,13 @@ msgstr "Διαγραφή του vhost για όλα τα ψευδώνυμα εν
 msgid "Delete the vhost of another user"
 msgstr "Διαγράφει τη vhost ενός χρήστη."
 
+#: ../modules/chanserv/cs_topichistory.cpp
+#, c-format
+msgid "Deleted %u entry from the topic history of %s."
+msgid_plural "Deleted %u entries from the topic history of %s."
+msgstr[0] "Διαγράφηκε %u εγγραφή από το ιστορικό topic του %s."
+msgstr[1] "Διαγράφηκαν %u εγγραφές από το ιστορικό topic του %s."
+
 #: ../modules/botserv/bs_bot.cpp
 #, c-format
 msgid "Deleted %zu bots matching %s (%u configuration bots skipped)."
@@ -6691,6 +6702,11 @@ msgstr "Κανένας χρήστης που ταιριάζει δεν είνα�
 msgid "No matching entries currently online."
 msgstr "Καμία εγγραφή που ταιριάζει δεν είναι online αυτή τη στιγμή."
 
+#: ../modules/chanserv/cs_topichistory.cpp
+#, c-format
+msgid "No matching entries in the topic history of %s."
+msgstr "Δεν βρέθηκαν αντίστοιχες εγγραφές στο ιστορικό topic του %s."
+
 #: ../modules/global/gl_queue.cpp
 msgid "No matching entries in your message queue."
 msgstr "Καμία θέση στην ουρά μηνυμάτων σας δεν ταιριάζει."
@@ -8477,13 +8493,17 @@ msgstr "Εμφανίστηκαν %zu/%zu αποτελέσματα για %s."
 msgid ""
 "Shows and restores the earlier topics of a channel that has TOPICHISTORY turned on (see %s). Up to %u earlier topics are kept.\n"
 "\n"
-"LIST shows them, numbered from the most recent. SET makes one of them the topic again, even if TOPICLOCK is on. CLEAR forgets them all.\n"
+"LIST shows them, numbered from the most recent. SET makes one of them the topic again, even if TOPICLOCK is on. DEL forgets one of them, or several given as a list or a range, such as 2-4 or 1,3. CLEAR forgets them all.\n"
+"\n"
+"The numbers are positions in the list, so deleting an entry moves the ones below it up: after DEL 2, entry 3 becomes entry 2. Deleting several at once in a single command avoids this.\n"
 "\n"
 "This needs the TOPIC privilege on the channel."
 msgstr ""
 "Εμφανίζει και επαναφέρει τα προηγούμενα topic ενός καναλιού που έχει ενεργό το TOPICHISTORY (δείτε %s). Διατηρούνται έως %u προηγούμενα topic.\n"
 "\n"
-"Το LIST τα εμφανίζει, αριθμημένα από το πιο πρόσφατο. Το SET κάνει ένα από αυτά ξανά topic, ακόμη κι αν το TOPICLOCK είναι ενεργό. Το CLEAR τα διαγράφει όλα.\n"
+"Το LIST τα εμφανίζει, αριθμημένα από το πιο πρόσφατο. Το SET κάνει ένα από αυτά ξανά topic, ακόμη κι αν το TOPICLOCK είναι ενεργό. Το DEL διαγράφει ένα από αυτά ή περισσότερα, δοσμένα ως λίστα ή εύρος, όπως 2-4 ή 1,3. Το CLEAR τα διαγράφει όλα.\n"
+"\n"
+"Οι αριθμοί είναι θέσεις στη λίστα, οπότε η διαγραφή μιας εγγραφής ανεβάζει όσες είναι από κάτω: μετά το DEL 2, η εγγραφή 3 γίνεται εγγραφή 2. Η διαγραφή πολλών μαζί σε μία εντολή το αποφεύγει.\n"
 "\n"
 "Απαιτείται το προνόμιο TOPIC στο κανάλι."
 

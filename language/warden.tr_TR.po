@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 15:40+0100\n"
+"POT-Creation-Date: 2026-12-23 18:41+0100\n"
 "PO-Revision-Date: 2025-10-21 11:42+0100\n"
 "Last-Translator: CaPaCuL <capacul@gmail.com>\n"
 "Language-Team: Turkish\n"
@@ -941,6 +941,10 @@ msgstr "kanal DEL maske"
 #: ../modules/chanserv/cs_entrymsg.cpp
 msgid "channel DEL num"
 msgstr "kanal DEL num"
+
+#: ../modules/chanserv/cs_topichistory.cpp
+msgid "channel DEL {entry-num | list}"
+msgstr "kanal DEL {girdi-no | liste}"
 
 #: ../modules/chanserv/cs_access.cpp ../modules/chanserv/cs_xop.cpp
 msgid "channel DEL {mask | entry-num | list}"
@@ -4065,6 +4069,13 @@ msgstr "Bir hesaptaki tüm rumuzların vhostunu siler"
 msgid "Delete the vhost of another user"
 msgstr "Başka bir kullanıcının vhostunu silin"
 
+#: ../modules/chanserv/cs_topichistory.cpp
+#, c-format
+msgid "Deleted %u entry from the topic history of %s."
+msgid_plural "Deleted %u entries from the topic history of %s."
+msgstr[0] "%u girdi %s başlık geçmişinden silindi."
+msgstr[1] "%u girdi %s başlık geçmişinden silindi."
+
 #: ../modules/botserv/bs_bot.cpp
 #, c-format
 msgid "Deleted %zu bots matching %s (%u configuration bots skipped)."
@@ -6692,6 +6703,11 @@ msgstr "Şu anda çevrimiçi eşleşen kullanıcı yok."
 msgid "No matching entries currently online."
 msgstr "Şu anda çevrimiçi eşleşen girdi yok."
 
+#: ../modules/chanserv/cs_topichistory.cpp
+#, c-format
+msgid "No matching entries in the topic history of %s."
+msgstr "%s başlık geçmişinde eşleşen girdi yok."
+
 #: ../modules/global/gl_queue.cpp
 msgid "No matching entries in your message queue."
 msgstr "Mesaj kuyruğunuzda eşleşen girdi yok."
@@ -8473,13 +8489,17 @@ msgstr "%zu/%zu eşleşme (%s için) gösteriliyor."
 msgid ""
 "Shows and restores the earlier topics of a channel that has TOPICHISTORY turned on (see %s). Up to %u earlier topics are kept.\n"
 "\n"
-"LIST shows them, numbered from the most recent. SET makes one of them the topic again, even if TOPICLOCK is on. CLEAR forgets them all.\n"
+"LIST shows them, numbered from the most recent. SET makes one of them the topic again, even if TOPICLOCK is on. DEL forgets one of them, or several given as a list or a range, such as 2-4 or 1,3. CLEAR forgets them all.\n"
+"\n"
+"The numbers are positions in the list, so deleting an entry moves the ones below it up: after DEL 2, entry 3 becomes entry 2. Deleting several at once in a single command avoids this.\n"
 "\n"
 "This needs the TOPIC privilege on the channel."
 msgstr ""
 "TOPICHISTORY açık olan bir kanalın önceki başlıklarını gösterir ve geri yükler (bkz. %s). En fazla %u önceki başlık saklanır.\n"
 "\n"
-"LIST bunları en yeniden başlayarak numaralı gösterir. SET bunlardan birini, TOPICLOCK açık olsa bile, yeniden başlık yapar. CLEAR hepsini siler.\n"
+"LIST bunları en yeniden başlayarak numaralı gösterir. SET bunlardan birini, TOPICLOCK açık olsa bile, yeniden başlık yapar. DEL bunlardan birini, ya da liste veya aralık olarak verilen birkaçını siler; örneğin 2-4 veya 1,3. CLEAR hepsini siler.\n"
+"\n"
+"Numaralar listedeki konumlardır; bir girdi silinince altındakiler yukarı kayar: DEL 2 sonrasında 3 numaralı girdi 2 numaralı girdi olur. Tek komutta birkaçını birden silmek bunu önler.\n"
 "\n"
 "Bunun için kanalda TOPIC yetkisi gerekir."
 

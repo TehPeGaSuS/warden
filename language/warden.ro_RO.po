@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 15:40+0100\n"
+"POT-Creation-Date: 2026-12-23 18:41+0100\n"
 "PO-Revision-Date: 2026-09-27 17:00+0100\n"
 "Last-Translator: Cristian Anghel <kidprotect-cristian@yahoo.com>\n"
 "Language-Team: Romanian\n"
@@ -942,6 +942,10 @@ msgstr "canal DEL mască"
 #: ../modules/chanserv/cs_entrymsg.cpp
 msgid "channel DEL num"
 msgstr "canal DEL număr"
+
+#: ../modules/chanserv/cs_topichistory.cpp
+msgid "channel DEL {entry-num | list}"
+msgstr "canal DEL {număr-intrare | listă}"
 
 #: ../modules/chanserv/cs_access.cpp ../modules/chanserv/cs_xop.cpp
 msgid "channel DEL {mask | entry-num | list}"
@@ -4059,6 +4063,13 @@ msgstr "Ștergeți gazda virtuală pentru toate pseudonimele dintr-un cont"
 msgid "Delete the vhost of another user"
 msgstr "Șterge gazda virtuală a altui utilizator"
 
+#: ../modules/chanserv/cs_topichistory.cpp
+#, c-format
+msgid "Deleted %u entry from the topic history of %s."
+msgid_plural "Deleted %u entries from the topic history of %s."
+msgstr[0] "%u intrare a fost înlăturată din istoricul subiectelor aparținând %s."
+msgstr[1] "%u intrări au fost înlăturate din istoricul subiectelor aparținând %s."
+
 #: ../modules/botserv/bs_bot.cpp
 #, c-format
 msgid "Deleted %zu bots matching %s (%u configuration bots skipped)."
@@ -6684,6 +6695,11 @@ msgstr "Niciun utilizator corespunzător nu este online în prezent."
 msgid "No matching entries currently online."
 msgstr "Nicio intrare corespunzătoare online în prezent."
 
+#: ../modules/chanserv/cs_topichistory.cpp
+#, c-format
+msgid "No matching entries in the topic history of %s."
+msgstr "Nu există intrări corespunzătoare în istoricul subiectelor aparținând %s."
+
 #: ../modules/global/gl_queue.cpp
 msgid "No matching entries in your message queue."
 msgstr "Nu există intrări corespunzătoare în coada de mesaje."
@@ -8463,13 +8479,17 @@ msgstr "Au fost afișate %zu/%zu corespunderi pentru %s."
 msgid ""
 "Shows and restores the earlier topics of a channel that has TOPICHISTORY turned on (see %s). Up to %u earlier topics are kept.\n"
 "\n"
-"LIST shows them, numbered from the most recent. SET makes one of them the topic again, even if TOPICLOCK is on. CLEAR forgets them all.\n"
+"LIST shows them, numbered from the most recent. SET makes one of them the topic again, even if TOPICLOCK is on. DEL forgets one of them, or several given as a list or a range, such as 2-4 or 1,3. CLEAR forgets them all.\n"
+"\n"
+"The numbers are positions in the list, so deleting an entry moves the ones below it up: after DEL 2, entry 3 becomes entry 2. Deleting several at once in a single command avoids this.\n"
 "\n"
 "This needs the TOPIC privilege on the channel."
 msgstr ""
 "Afișează și restabilește subiectele anterioare ale unui canal care are TOPICHISTORY activat (vezi %s). Se păstrează până la %u subiecte anterioare.\n"
 "\n"
-"LIST le afișează, numerotate de la cel mai recent. SET face din nou unul dintre ele subiectul, chiar dacă TOPICLOCK este activat. CLEAR le șterge pe toate.\n"
+"LIST le afișează, numerotate de la cel mai recent. SET face din nou unul dintre ele subiectul, chiar dacă TOPICLOCK este activat. DEL înlătură unul dintre ele sau mai multe, date ca listă ori interval, de exemplu 2-4 sau 1,3. CLEAR le șterge pe toate.\n"
+"\n"
+"Numerele sunt poziții în listă, așa că ștergerea unei intrări le ridică pe cele de sub ea: după DEL 2, intrarea 3 devine intrarea 2. Ștergerea mai multora deodată, într-o singură comandă, evită acest lucru.\n"
 "\n"
 "Necesită privilegiul TOPIC pe canal."
 

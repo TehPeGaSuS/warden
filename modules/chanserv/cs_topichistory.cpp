@@ -177,6 +177,70 @@ class CommandCSTopicHistory final
 		source.Reply(_("Topic history for \002%s\002 has been cleared."), ci->name.c_str());
 	}
 
+	void DoDel(CommandSource &source, ChannelInfo *ci, const Warden::string &numlist)
+	{
+		auto *entries = ci->Require<TopicHistoryList>(TOPICHISTORY_LIST_EXT);
+		if ((*entries)->size() <= 1)
+		{
+			source.Reply(_("Topic history list for \002%s\002 is empty."), ci->name.c_str());
+			return;
+		}
+
+		class TopicHistoryDelCallback final
+			: public NumberList
+		{
+			CommandSource &source;
+			ChannelInfo *ci;
+			Command *c;
+			TopicHistoryList *entries;
+			unsigned deleted = 0;
+			Warden::string topics;
+
+		public:
+			TopicHistoryDelCallback(CommandSource &src, ChannelInfo *c_i, Command *cmd, TopicHistoryList *e, const Warden::string &numlist)
+				// Descending, so erasing an entry can not move one that is
+				// still to be handled.
+				: NumberList(numlist, true)
+				, source(src)
+				, ci(c_i)
+				, c(cmd)
+				, entries(e)
+			{
+			}
+
+			~TopicHistoryDelCallback() override
+			{
+				if (!deleted)
+				{
+					source.Reply(_("No matching entries in the topic history of \002%s\002."), ci->name.c_str());
+					return;
+				}
+
+				Log(source.AccessFor(ci).HasPriv("TOPIC") ? LOG_COMMAND : LOG_OVERRIDE, source, c, ci) << "to delete historical topics: " << topics;
+				source.Reply(deleted, N_("Deleted \002%u\002 entry from the topic history of \002%s\002.", "Deleted \002%u\002 entries from the topic history of \002%s\002."), deleted, ci->name.c_str());
+			}
+
+			void HandleNumber(unsigned number) override
+			{
+				// Entry 0 is the current topic, so it can not be deleted.
+				if (number < 1 || number >= (*entries)->size())
+					return;
+
+				auto *entry = (*entries)->at(number);
+				if (!topics.empty())
+					topics += ", ";
+				topics += entry->topic;
+				++deleted;
+
+				// The destructor takes the entry out of the list; the
+				// entries below it move up a place.
+				delete entry;
+			}
+		}
+		del(source, ci, this, entries, numlist);
+		del.Process();
+	}
+
 	void DoSet(CommandSource &source, ChannelInfo *ci, const Warden::string &entrynum)
 	{
 		auto *entries = ci->Require<TopicHistoryList>(TOPICHISTORY_LIST_EXT);
@@ -219,6 +283,7 @@ public:
 		this->SetSyntax(_("\037channel\037 LIST"));
 		this->SetSyntax(_("\037channel\037 CLEAR"));
 		this->SetSyntax(_("\037channel\037 SET \037entry-num\037"));
+		this->SetSyntax(_("\037channel\037 DEL {\037entry-num\037 | \037list\037}"));
 	}
 
 	void Execute(CommandSource &source, const std::vector<Warden::string> &params) override
@@ -238,6 +303,8 @@ public:
 			source.Reply(READ_ONLY_MODE);
 		else if (subcmd.equals_ci("CLEAR"))
 			this->DoClear(source, ci);
+		else if (subcmd.equals_ci("DEL") && params.size() == 3)
+			this->DoDel(source, ci, params[2]);
 		else if (!subcmd.equals_ci("SET") || params.size() != 3)
 			this->OnSyntaxError(source, "");
 		else if (!ci->c)
@@ -257,7 +324,14 @@ public:
 				"\n\n"
 				"\002LIST\002 shows them, numbered from the most recent. "
 				"\002SET\002 makes one of them the topic again, even if "
-				"\002TOPICLOCK\002 is on. \002CLEAR\002 forgets them all."
+				"\002TOPICLOCK\002 is on. \002DEL\002 forgets one of them, "
+				"or several given as a list or a range, such as "
+				"\0022-4\002 or \0021,3\002. \002CLEAR\002 forgets them all."
+				"\n\n"
+				"The numbers are positions in the list, so deleting an entry "
+				"moves the ones below it up: after \002DEL 2\002, entry "
+				"\0023\002 becomes entry \0022\002. Deleting several at "
+				"once in a single command avoids this."
 				"\n\n"
 				"This needs the \002TOPIC\002 privilege on the channel."
 			),

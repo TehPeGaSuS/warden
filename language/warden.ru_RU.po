@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 15:40+0100\n"
+"POT-Creation-Date: 2026-12-23 18:41+0100\n"
 "PO-Revision-Date: 2026-10-22 19:40+0500\n"
 "Last-Translator: buzgbuzg@mail.ru\n"
 "Language-Team: Russian bugz irccity.ru\n"
@@ -946,6 +946,10 @@ msgstr "канал DEL маска"
 #: ../modules/chanserv/cs_entrymsg.cpp
 msgid "channel DEL num"
 msgstr " канал DEL номер "
+
+#: ../modules/chanserv/cs_topichistory.cpp
+msgid "channel DEL {entry-num | list}"
+msgstr "канал DEL {номер_записи | список}"
 
 #: ../modules/chanserv/cs_access.cpp ../modules/chanserv/cs_xop.cpp
 msgid "channel DEL {mask | entry-num | list}"
@@ -4072,6 +4076,14 @@ msgstr "Удалить виртуальный хост для всех нико�
 msgid "Delete the vhost of another user"
 msgstr "Удалить виртуальный хост другого пользователя"
 
+#: ../modules/chanserv/cs_topichistory.cpp
+#, c-format
+msgid "Deleted %u entry from the topic history of %s."
+msgid_plural "Deleted %u entries from the topic history of %s."
+msgstr[0] "Удалена %u запись из истории тем канала %s."
+msgstr[1] "Удалено %u записи из истории тем канала %s."
+msgstr[2] "Удалено %u записей из истории тем канала %s."
+
 #: ../modules/botserv/bs_bot.cpp
 #, c-format
 msgid "Deleted %zu bots matching %s (%u configuration bots skipped)."
@@ -6708,6 +6720,11 @@ msgstr "Нет совпадающих пользователей в сети."
 msgid "No matching entries currently online."
 msgstr "Нет совпадающих записей в сети."
 
+#: ../modules/chanserv/cs_topichistory.cpp
+#, c-format
+msgid "No matching entries in the topic history of %s."
+msgstr "Нет подходящих записей в истории тем канала %s."
+
 #: ../modules/global/gl_queue.cpp
 msgid "No matching entries in your message queue."
 msgstr "В вашей очереди сообщений нет подходящих записей."
@@ -8487,13 +8504,17 @@ msgstr "Показано совпадений %zu/%zu для %s."
 msgid ""
 "Shows and restores the earlier topics of a channel that has TOPICHISTORY turned on (see %s). Up to %u earlier topics are kept.\n"
 "\n"
-"LIST shows them, numbered from the most recent. SET makes one of them the topic again, even if TOPICLOCK is on. CLEAR forgets them all.\n"
+"LIST shows them, numbered from the most recent. SET makes one of them the topic again, even if TOPICLOCK is on. DEL forgets one of them, or several given as a list or a range, such as 2-4 or 1,3. CLEAR forgets them all.\n"
+"\n"
+"The numbers are positions in the list, so deleting an entry moves the ones below it up: after DEL 2, entry 3 becomes entry 2. Deleting several at once in a single command avoids this.\n"
 "\n"
 "This needs the TOPIC privilege on the channel."
 msgstr ""
 "Показывает и восстанавливает прежние темы канала с включённой опцией TOPICHISTORY (см. %s). Хранится до %u прежних тем.\n"
 "\n"
-"LIST показывает их, нумеруя начиная с самой последней. SET снова делает одну из них темой, даже если включена опция TOPICLOCK. CLEAR удаляет их все.\n"
+"LIST показывает их, нумеруя начиная с самой последней. SET снова делает одну из них темой, даже если включена опция TOPICLOCK. DEL удаляет одну из них или несколько, заданных списком или диапазоном, например 2-4 или 1,3. CLEAR удаляет их все.\n"
+"\n"
+"Номера — это позиции в списке, поэтому при удалении записи те, что ниже, сдвигаются вверх: после DEL 2 запись 3 становится записью 2. Удаление нескольких записей одной командой позволяет этого избежать.\n"
 "\n"
 "Для этого требуется привилегия TOPIC на канале."
 
