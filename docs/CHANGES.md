@@ -1,9 +1,9 @@
 Warden 1.0.2
 ============
 
-Release candidate 4 (1.0.2-rc4) released on 2026-12-13; release candidate 3
-(1.0.2-rc3) on 2026-12-12; release candidate 2 (1.0.2-rc2) on 2026-12-09;
-release candidate 1 (1.0.2-rc1) on 2026-12-08.
+Released on 2026-12-28. Release candidate 4 (1.0.2-rc4) was released on
+2026-12-13; release candidate 3 (1.0.2-rc3) on 2026-12-12; release candidate 2
+(1.0.2-rc2) on 2026-12-09; release candidate 1 (1.0.2-rc1) on 2026-12-08.
 
 ### Enhancements:
 * `ChanServ TOPICHISTORY #chan DEL entry-num` forgets one historical topic,
