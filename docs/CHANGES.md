@@ -3,6 +3,21 @@ Warden 1.1.0
 
 Not released yet.
 
+### Enhancements:
+* The web portal can register new accounts (`register.php`), the last thing
+  webcpanel could do that it could not. It is the only page that acts for a
+  nick nobody has logged in as, so it has a captcha (an arithmetic question, or
+  hCaptcha with `PORTAL_HCAPTCHA_SITEKEY` and `PORTAL_HCAPTCHA_SECRET`), a
+  hidden field and a minimum time on screen that bulk submissions fail, and a
+  per-address limit. None of them needs JavaScript.
+
+### Fixes:
+* The reply to an unknown command no longer repeats the parameters that came
+  with it, so mistyping a command such as IDENTIFY does not quote the
+  password back at the user. "Did you mean" now also works for a command sent
+  with parameters, and suggests the similar command it found instead of an
+  empty one when the service has no HELP command.
+
 Warden 1.0.2
 ============
 

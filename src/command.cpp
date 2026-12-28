@@ -253,10 +253,19 @@ namespace
 {
 	void HandleUnknownCommand(CommandSource &source, const Warden::string &message)
 	{
+		// Only the first word is the command name; the rest are parameters,
+		// which must not be echoed back to the user (a mistyped IDENTIFY
+		// would otherwise quote their password at them) and would never
+		// match a command name anyway.
+		Warden::string command_name = message;
+		auto space = command_name.find(' ');
+		if (space != Warden::string::npos)
+			command_name.erase(space);
+
 		// Try to find a similar command.
 		auto distance = Config->GetBlock("options").Get<size_t>("didyoumeandifference", "4");
 		Warden::string similar;
-		auto umessage = message.upper();
+		auto umessage = command_name.upper();
 		for (const auto &[command, info] : source.service->commands)
 		{
 			if (info.hide)
@@ -277,21 +286,21 @@ namespace
 		bool has_help = source.service->commands.find("HELP") != source.service->commands.end();
 		if (has_help && similar.empty())
 		{
-			source.Reply(_("Unknown command \002%s\002. Type \002%s\002 for help."), message.c_str(),
+			source.Reply(_("Unknown command \002%s\002. Type \002%s\002 for help."), command_name.c_str(),
 				source.service->GetQueryCommand("generic/help").c_str());
 		}
 		else if (has_help)
 		{
 			source.Reply(_("Unknown command \002%s\002. Did you mean \002%s\002? Type \002%s\002 for help."),
-				message.c_str(), similar.c_str(), source.service->GetQueryCommand("generic/help").c_str());
+				command_name.c_str(), similar.c_str(), source.service->GetQueryCommand("generic/help").c_str());
 		}
-		else if (similar.empty())
+		else if (!similar.empty())
 		{
-			source.Reply(_("Unknown command \002%s\002. Did you mean \002%s\002?"), message.c_str(), similar.c_str());
+			source.Reply(_("Unknown command \002%s\002. Did you mean \002%s\002?"), command_name.c_str(), similar.c_str());
 		}
 		else
 		{
-			source.Reply(_("Unknown command \002%s\002."), message.c_str());
+			source.Reply(_("Unknown command \002%s\002."), command_name.c_str());
 		}
 	}
 }
