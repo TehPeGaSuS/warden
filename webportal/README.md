@@ -3,7 +3,7 @@
 A PHP port of webcpanel, backed by Warden's JSON-RPC (`rpc_user` module) instead of Warden's own C++ webcpanel module. Two halves:
 
 - **One-click emailed-link endpoints** (`public/confirm-register.php`, `confirm-email.php`, `request-reset.php`, `reset-password.php`, `resend-confirmation.php`) — no login, driven entirely by a code from an email.
-- **A logged-in panel** — real password-based login via `warden.checkCredentials`, PHP sessions, CSRF-protected forms. Full parity with webcpanel except registration itself (see below).
+- **A logged-in panel** — real password-based login via `warden.checkCredentials`, PHP sessions, CSRF-protected forms. Full parity with webcpanel.
 
 ## Setup
 
@@ -24,6 +24,7 @@ If the domain is proxied through Cloudflare, `$_SERVER['REMOTE_ADDR']` (and your
 - `POST /request-reset.php` (`nick`, `email`) — triggers NickServ's password reset email.
 - `GET /reset-password.php?nick=X&code=Y` then `POST` (`nick`, `code`, `new_password`) — validates the reset code and sets a new password, in one atomic step (see below for why it can't be split further).
 - `POST /resend-confirmation.php` (`nick`) — re-sends a registration confirmation email.
+- `GET/POST /register.php` (`nick`, `password`, `email`) — registers a new nickname (see below).
 
 ### Panel (login required)
 
@@ -46,9 +47,29 @@ None of the above pre-validate permissions client-side (whether you founder a ch
 
 Email links open a page with a Confirm button (mail scanners open every link and must not confirm anything). Removing a list entry, deleting memos and dropping an account or channel open a confirmation popup; for drops the portal asks Warden for the drop code and carries it in the popup. No page needs JavaScript; the light/dark toggle uses a cookie (`theme.php`).
 
-## Deliberately NOT included: registration itself
+## Registration
 
-There is no `register.php`. Warden's RPC `source` parameter (`warden.command`'s first param, which controls which account a command runs as) can only ever name an **already-existing** account — passing a brand-new, not-yet-registered nick errors with `-32099 "No such account"` before your command ever runs. `NickServ REGISTER` also has no nickname parameter of its own (`Command(creator, "nickserv/register", 1, 2)`, syntax `<password> [email]`) — the nick always comes from `source.GetNick()`. With an empty `source`, that resolves to the literal placeholder nick `"RPC"`, not whatever the caller wanted. There is currently no combination of `warden.command` parameters that lets RPC register an arbitrary new nickname. This is being discussed with upstream Warden (`#anope-devel`) before deciding whether to patch `rpc_user.cpp` or work around it another way. Registration continues to go through webcpanel (or normal IRC/SASL) until that's resolved.
+`public/register.php` registers a new nickname. This works because `warden.command`'s `source` parameter accepts a nick that is **not yet registered**, as long as the IRCd considers it a valid nickname: `rpc_user.cpp` then runs the command as that nick with no account, like an unidentified user, so `NickServ REGISTER` behaves as it does on IRC (anope/anope#615). An invalid nick, or an unknown numeric id, still gets `-32099 "No such account"`.
+
+It is the only page that acts for a nick nobody has authenticated as, so it is also the only page with abuse controls of its own:
+
+- **A captcha**. By default a small arithmetic question held in the session: no JavaScript, no third-party service, no images, nothing to configure. Set `PORTAL_HCAPTCHA_SITEKEY` and `PORTAL_HCAPTCHA_SECRET` to use hCaptcha instead — its documented `<noscript>` fallback (an iframe challenge plus an `h-captcha-response` textarea) keeps the page working with JavaScript off, and the answer is checked server-side against `api.hcaptcha.com/siteverify`. If hCaptcha cannot be reached the submission is refused rather than let through. reCAPTCHA is deliberately not supported: v2 needs its JavaScript widget and v3 is pure JavaScript scoring, so neither has a no-JavaScript path.
+- **A honeypot and a dwell check**: a field hidden with CSS (`.hp`, also `aria-hidden` and `tabindex="-1"`, so screen readers and tabbing skip it) that only something reading the HTML will fill in, and the time the form was handed out — a reply faster than `PORTAL_FORM_MIN_SECONDS` (default 5) was not typed by a person. Either one failing gives a deliberately vague message and never calls Warden.
+- **A per-IP limit**: `PORTAL_REGISTER_LIMIT` attempts per `PORTAL_REGISTER_WINDOW` seconds (default 5 per hour), counted in `PORTAL_STATE_DIR`. Reached, the page says so and never calls Warden, so a flood cannot make Warden send mail.
+
+Only hCaptcha makes the page load anything from a third party; with the default captcha the portal still makes no outside requests at all.
+
+Whatever `nickserv:registration` is set to, the page shows Warden's own reply rather than guessing the network's policy:
+
+- `mail`: Warden sends the confirmation email; the page says so and links to `resend-confirmation.php`.
+- `code`: the code is in Warden's reply (over RPC there is no user to message), so the page shows a **Confirm registration** button that carries it to `confirm-register.php`.
+- `admin`: the page shows that an administrator must confirm.
+- `none`: the account is usable at once and the page links to `login.php`.
+- `disable`: `ns_register` refuses to load at all, so there is no REGISTER command to run; see below.
+
+If `ns_register` is not loaded at all (which is what `registration = "disable"` does), Warden replies "Unknown command" **followed by the whole command line, password included** — `src/command.cpp` echoes what it was sent. The page never prints that reply; it says registration is not available here instead.
+
+Registering reveals that a nickname is taken ("Nickname X is already registered"), exactly as `/NS REGISTER` does on IRC. That is unavoidable for a registration form and is why the limit above is per-IP rather than per-nick.
 
 ## Why `reset-password.php` is a single combined GET-then-POST flow, not split into "validate" + "set"
 

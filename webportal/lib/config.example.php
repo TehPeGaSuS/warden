@@ -9,3 +9,21 @@ define('WARDEN_RPC_TOKEN', 'YOUR_REAL_TOKEN_HERE'); // raw token; base64-encoded
 
 // Network name shown next to the logo (like webcpanel's "title" setting).
 define('PORTAL_TITLE', 'Warden IRC Services');
+
+// register.php abuse controls: attempts allowed per address, the window they
+// are counted over (seconds), and where that count is kept. The defaults are
+// 5 per hour in a warden-portal directory under the system temp directory.
+//define('PORTAL_REGISTER_LIMIT', 5);
+//define('PORTAL_REGISTER_WINDOW', 3600);
+//define('PORTAL_STATE_DIR', '/var/lib/warden-portal');
+
+// register.php uses an arithmetic question by default: no JavaScript, no
+// third-party service, nothing to set up. Set both of these to use hCaptcha
+// instead; its noscript fallback keeps the page working with JavaScript off.
+// (reCAPTCHA is not supported: it has no no-JavaScript path.)
+//define('PORTAL_HCAPTCHA_SITEKEY', '');
+//define('PORTAL_HCAPTCHA_SECRET', '');
+
+// Seconds the registration form must have been on screen before it is
+// accepted. Anything faster was not typed by a person.
+//define('PORTAL_FORM_MIN_SECONDS', 5);

@@ -39,5 +39,6 @@ render_page('Log in', $errorHtml . <<<HTML
     <button type="submit">Log in</button>
 </form>
 <p><a href="request-reset.php">Forgot your password?</a></p>
+<p>No account yet? <a href="register.php">Register</a>.</p>
 HTML
 );

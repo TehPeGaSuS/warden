@@ -105,6 +105,9 @@ function render_theme_css(): string
     .error { color: var(--error); }
     .success { color: var(--success); }
     .note { color: var(--text-dim); margin: 0.4em 0; }
+    /* register.php's honeypot: never shown to a person, only present in
+       the HTML for something that fills in every field it finds. */
+    .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
     .pills { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0.6em 0 1.2em; }
     .pill {
         display: inline-block;
