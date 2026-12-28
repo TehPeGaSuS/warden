@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:41+0100\n"
+"POT-Creation-Date: 2026-12-28 21:49+0100\n"
 "PO-Revision-Date: 2026-09-27 17:00+0100\n"
 "Last-Translator: Cristian Anghel <kidprotect-cristian@yahoo.com>\n"
 "Language-Team: Romanian\n"
@@ -2492,8 +2492,8 @@ msgstr "Toate conturile noi trebuie să fie confirmate. Pentru a confirma contul
 
 #: ../include/language.h
 #, c-format
-msgid "All new accounts must be confirmed. To confirm your account, type %s."
-msgstr "Toate conturile noi trebuie să fie confirmate. Pentru a confirma contul dumneavoastră, tastați %s."
+msgid "All new accounts must be confirmed. To confirm your account, type %s"
+msgstr "Toate conturile noi trebuie să fie confirmate. Pentru a confirma contul dumneavoastră, tastați %s"
 
 #: ../modules/memoserv/ms_del.cpp
 msgid "All of your memos have been deleted."

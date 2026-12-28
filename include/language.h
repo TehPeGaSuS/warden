@@ -120,7 +120,7 @@ namespace Language
 #define BAD_USERHOST_MASK            _("Mask must be in the form \037user\037@\037host\037.")
 #define CONFIRM_DROP                 _("Please confirm that you want to drop \002%s\002 with \002%s\033%s\033%s\002")
 #define CONFIRM_REGISTER_ADMIN       _("All new accounts must be confirmed by an administrator. Please wait for your registration to be confirmed.")
-#define CONFIRM_REGISTER_CODE        _("All new accounts must be confirmed. To confirm your account, type \002%s\002.")
+#define CONFIRM_REGISTER_CODE        _("All new accounts must be confirmed. To confirm your account, type \002%s\002")
 #define CONFIRM_REGISTER_MAIL        _("All new accounts must be confirmed. To confirm your account, follow the instructions that were emailed to you.")
 #define MAIL_X_INVALID               _("\002%s\002 is not a valid email address.")
 #define MORE_INFO                    _("Type \002%s\002 for more information.")

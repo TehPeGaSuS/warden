@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:41+0100\n"
+"POT-Creation-Date: 2026-12-28 21:49+0100\n"
 "PO-Revision-Date: 2024-02-22 16:38+0000\n"
 "Last-Translator: Dragone2 <dragone2@risposteinformatiche.it>\n"
 "Language-Team: Italian\n"
@@ -2492,8 +2492,8 @@ msgstr "Tutti i nuovi account devono essere confermati. Per confermare il tuo ac
 
 #: ../include/language.h
 #, c-format
-msgid "All new accounts must be confirmed. To confirm your account, type %s."
-msgstr "Tutti i nuovi account devono essere confermati. Per confermare il tuo account, digita %s."
+msgid "All new accounts must be confirmed. To confirm your account, type %s"
+msgstr "Tutti i nuovi account devono essere confermati. Per confermare il tuo account, digita %s"
 
 #: ../modules/memoserv/ms_del.cpp
 msgid "All of your memos have been deleted."
