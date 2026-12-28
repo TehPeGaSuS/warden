@@ -126,6 +126,11 @@ static unsigned maxhistory = 3;
 // Starts the list with the current topic, as when the option is turned on.
 static void AddCurrentTopic(ChannelInfo *ci)
 {
+	// A channel that has no topic yet has nothing to record; storing it
+	// would leave a blank entry that can be restored over a real topic.
+	if (ci->last_topic.empty())
+		return;
+
 	auto *entries = ci->Require<TopicHistoryList>(TOPICHISTORY_LIST_EXT);
 	if ((*entries)->empty())
 		(*entries)->push_back(new TopicHistoryEntry(ci, ci->last_topic, ci->last_topic_setter, ci->last_topic_time));
