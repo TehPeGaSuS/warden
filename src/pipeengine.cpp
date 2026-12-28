@@ -61,7 +61,10 @@ bool Pipe::ProcessRead()
 
 void Pipe::Write(const char *data, size_t sz)
 {
-	write(this->write_pipe, data, sz);
+	// There is nothing useful to do if this fails: a pipe that is full
+	// already has a notification pending, and this can be called from
+	// another thread, where logging is not safe.
+	[[maybe_unused]] const auto written = write(this->write_pipe, data, sz);
 }
 
 ssize_t Pipe::Read(char *data, size_t sz)

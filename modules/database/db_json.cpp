@@ -344,7 +344,7 @@ private:
 
 		for (const auto &[key, value] : data.data)
 		{
-			yyjson_mut_val *v;
+			yyjson_mut_val *v = nullptr;
 			switch (data.GetType(key))
 			{
 				case Serialize::DataType::BOOL:
@@ -367,6 +367,9 @@ private:
 					v = yyjson_mut_uint(doc, Warden::Convert<uint64_t>(value, 0));
 					break;
 			}
+
+			if (!v)
+				v = yyjson_mut_null(doc); // Should never be reached.
 
 			auto *k = yyjson_mut_strncpy(doc, key.c_str(), key.length());
 			yyjson_mut_obj_add(elem, k, v);
