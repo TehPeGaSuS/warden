@@ -95,8 +95,8 @@ $csrf = htmlspecialchars(csrf_token());
 $checkboxesHtml = '';
 foreach (TOGGLE_OPTIONS as $option => [$displayLabel, $infoLabel]) {
     $checked = in_array($infoLabel, $activeOptions, true) ? ' checked' : '';
-    $checkboxesHtml .= '<label style="display:flex;align-items:center;gap:0.6em;margin-top:0.7em;">'
-        . '<input type="checkbox" name="opt_' . htmlspecialchars($option) . '" style="width:auto;margin:0;"' . $checked . '> '
+    $checkboxesHtml .= '<label class="check">'
+        . '<input type="checkbox" name="opt_' . htmlspecialchars($option) . '"' . $checked . '> '
         . htmlspecialchars($displayLabel)
         . '</label>';
 }

@@ -75,6 +75,49 @@ Registering reveals that a nickname is taken ("Nickname X is already registered"
 
 `NickServ CONFIRM RESETPASS <nick> <code>` is single-use: Warden unsets the pending reset request (`reset.Unset(nc)`) the instant the code check passes, *before* returning success — so calling it once "just to check the link is valid" burns the code, and a later "actually set the password" call would fail with "no pending reset." The code can only be validated **at the same moment** it's used, meaning `CONFIRM RESETPASS` and the follow-up `SET PASSWORD` call must happen back-to-back in the same POST request. The `GET` request only renders the "choose a new password" form; it does not touch Warden at all.
 
+## Response headers
+
+`portal_security_headers()` (`lib/layout.php`) runs at the top of both page renderers, so every page that renders HTML sends:
+
+```
+Content-Security-Policy: default-src 'none'; img-src 'self'; style-src 'nonce-...'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer
+Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+Cache-Control: no-store, max-age=0
+```
+
+The portal has no JavaScript of its own, so the policy allows **no scripts at all**, no frames and no outside requests. The only inline style is the pages' own `<style>` block, allowed by a per-request nonce from `style_nonce()`.
+
+A nonce can allow a `<style>` element but never a `style="..."` attribute, so the portal has none: `.card-left`, `.mb1`, `.check` and `.hcaptcha-frame` exist to keep it that way. **Do not add a `style="..."` attribute anywhere** — it would silently not apply under the policy. Add a class to the CSS in `render_theme_css()` instead.
+
+`Cache-Control: no-store` is there because these pages carry account details, memos and confirmation codes, which must not stay in a shared browser's cache or a proxy.
+
+With hCaptcha enabled the policy additionally allows its script, its frame, its connections and the inline styles it injects — it offers no way to nonce them — and nothing else.
+
+`deploy/apache.conf` and `deploy/nginx.conf` set the non-CSP headers for what the web server serves on its own (`assets/`), scoped so they do not duplicate what PHP sends: Apache uses `Header always setifempty`, nginx a `location /assets/` block, because `add_header` adds a second copy of a header rather than replacing it. Never set a Content-Security-Policy for the PHP pages in the vhost as well: two policies apply as the intersection of both, which would break the nonce. Both files carry a commented-out `Strict-Transport-Security` line to turn on once the site is HTTPS-only.
+
+## Login throttle
+
+Warden does not throttle `warden.checkCredentials`, so without this a password could be guessed at HTTP speed. `login.php` counts **failures** in two buckets (`lib/abuse.php`), checked before Warden is called and both cleared the moment a login succeeds:
+
+| Bucket | Default | Setting |
+|---|---|---|
+| One account (the lower-cased nick that was typed) | 10 failures / 15 min | `PORTAL_LOGIN_LIMIT`, `PORTAL_LOGIN_WINDOW` |
+| One address | 30 failures / 15 min | `PORTAL_LOGIN_IP_LIMIT` |
+| Delay added to every failure | 1 s | `PORTAL_LOGIN_DELAY` |
+
+The per-address limit is higher on purpose: a university, a mobile carrier or anything behind one NAT shares an address, and a few people mistyping passwords must not lock out everyone else. Behind a proxy it is only meaningful if the web server rewrites the client address (see **Behind Cloudflare** above), otherwise every visitor shares the proxy's.
+
+A transport error (RPC code 0, i.e. Warden unreachable) does not count as a failure, so an outage cannot lock everyone out as services come back.
+
+The tradeoff of any account lockout: someone can deliberately keep one account locked by sending wrong passwords for it. The window is short and both limits are configurable; the alternative, never refusing and only delaying, leaves online guessing open indefinitely.
+
+The counts live in `PORTAL_STATE_DIR` as one file per bucket, named by hash so the directory is not a list of who logged in from where. PHP's web server user must be able to write there.
+
 ## Security note: `SET PASSWORD` has no ownership check of its own
 
 `NickServ SET PASSWORD` never calls `AllowUnregistered(true)`; its only gate (via `Command::Run()`) is that `source.nc` (the account) is set — which happens the instant `warden.command`'s `source` parameter names *any* existing account, with **no code, no proof of ownership, nothing else checked**. This is by design: the RPC bearer token itself is Warden's trust boundary, and it assumes whoever holds that token has already verified the user through some other means before calling it.

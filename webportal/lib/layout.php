@@ -108,6 +108,14 @@ function render_theme_css(): string
     /* register.php's honeypot: never shown to a person, only present in
        the HTML for something that fills in every field it finds. */
     .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    /* Replacements for inline style attributes: a strict Content-Security-
+       Policy can allow a <style> block by nonce, but never a style="..."
+       attribute, so the portal has none. */
+    .card-left { text-align: left; }
+    .mb1 { margin-bottom: 1em; }
+    .check { display: flex; align-items: center; gap: 0.6em; margin-top: 0.7em; }
+    .check input { width: auto; margin: 0; }
+    .hcaptcha-frame { border: 0; }
     .pills { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0.6em 0 1.2em; }
     .pill {
         display: inline-block;
@@ -199,8 +207,73 @@ function render_theme_toggle(): string
         . '</span>';
 }
 
+/**
+ * A per-request nonce, so the portal's own <style> block can be allowed by
+ * the Content-Security-Policy without allowing inline styles in general.
+ */
+function style_nonce(): string
+{
+    static $nonce = null;
+    if ($nonce === null) {
+        $nonce = base64_encode(random_bytes(16));
+    }
+    return $nonce;
+}
+
+/**
+ * Response headers for every page that renders HTML. Must run before any
+ * output, so both render_page() and render_panel() call it first.
+ *
+ * The portal needs no JavaScript of its own, so the policy is as close to
+ * nothing-allowed as a working page gets: no scripts, no frames, no
+ * outside requests, and the only inline style is the nonce'd block below.
+ * Enabling hCaptcha necessarily opens the holes it needs, and nothing more.
+ */
+function portal_security_headers(): void
+{
+    if (headers_sent()) {
+        return;
+    }
+
+    $nonce = style_nonce();
+    $csp = [
+        "default-src 'none'",
+        "img-src 'self'",
+        "style-src 'nonce-{$nonce}'",
+        "form-action 'self'",
+        "base-uri 'none'",
+        "frame-ancestors 'none'",
+    ];
+
+    if (function_exists('hcaptcha_enabled') && hcaptcha_enabled()) {
+        // The widget loads its own script, frames the challenge and styles
+        // itself inline, none of which it lets us nonce.
+        $csp[1] = "img-src 'self' https://*.hcaptcha.com";
+        $csp[2] = "style-src 'nonce-{$nonce}' 'unsafe-inline' https://*.hcaptcha.com";
+        $csp[] = "script-src https://js.hcaptcha.com https://*.hcaptcha.com";
+        $csp[] = "frame-src https://*.hcaptcha.com https://hcaptcha.com";
+        $csp[] = "connect-src https://*.hcaptcha.com";
+    }
+
+    header('Content-Security-Policy: ' . implode('; ', $csp));
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: DENY'); // For anything too old for frame-ancestors.
+    header('Referrer-Policy: no-referrer');
+    header('Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()');
+    header('Cross-Origin-Opener-Policy: same-origin');
+    header('Cross-Origin-Resource-Policy: same-origin');
+
+    // These pages carry account details, memos and confirmation codes, so
+    // they must not be left in a shared browser's cache or in a proxy.
+    header('Cache-Control: no-store, max-age=0');
+
+    // Nothing here is PHP-specific information a client needs.
+    header_remove('X-Powered-By');
+}
+
 function render_page(string $title, string $bodyHtml): void
 {
+    portal_security_headers();
     $css = render_theme_css();
     ?>
 <!DOCTYPE html>
@@ -210,7 +283,7 @@ function render_page(string $title, string $bodyHtml): void
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= htmlspecialchars($title . ' - ' . portal_title()) ?></title>
 <link rel="icon" href="assets/warden-logo.svg" type="image/svg+xml">
-<style>
+<style nonce="<?= htmlspecialchars(style_nonce()) ?>">
 <?= $css ?>
     body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 1em; }
     .wrap { width: 100%; max-width: 420px; text-align: center; }
@@ -221,7 +294,7 @@ function render_page(string $title, string $bodyHtml): void
 <div class="wrap">
 <span class="corner"><?= render_theme_toggle() ?></span>
 <a class="brand" href="index.php"><img src="assets/warden-logo.svg" alt=""><span><?= htmlspecialchars(portal_title()) ?></span></a>
-<div class="card" style="text-align:left"><?= $bodyHtml ?></div>
+<div class="card card-left"><?= $bodyHtml ?></div>
 </div>
 </body>
 </html>
@@ -235,6 +308,7 @@ function render_page(string $title, string $bodyHtml): void
  */
 function render_panel_page(string $title, string $nick, string $bodyHtml): void
 {
+    portal_security_headers();
     $navItems = [
         'dashboard.php'          => 'Account',
         'cert.php'               => 'Certificates',
@@ -262,7 +336,7 @@ function render_panel_page(string $title, string $nick, string $bodyHtml): void
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= htmlspecialchars($title . ' - ' . portal_title()) ?></title>
 <link rel="icon" href="assets/warden-logo.svg" type="image/svg+xml">
-<style>
+<style nonce="<?= htmlspecialchars(style_nonce()) ?>">
 <?= $css ?>
     header {
         display: flex;
@@ -378,7 +452,7 @@ function render_channel_subnav(string $channel): string
     ];
     $current = basename($_SERVER['SCRIPT_NAME']);
     $channelParam = urlencode($channel);
-    $html = '<p class="note" style="margin-bottom:1em">Channel: <strong>' . htmlspecialchars($channel) . '</strong> &mdash; ';
+    $html = '<p class="note mb1">Channel: <strong>' . htmlspecialchars($channel) . '</strong> &mdash; ';
     $links = [];
     foreach ($items as $href => $label) {
         if ($href === $current) {

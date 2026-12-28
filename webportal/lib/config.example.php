@@ -27,3 +27,12 @@ define('PORTAL_TITLE', 'Warden IRC Services');
 // Seconds the registration form must have been on screen before it is
 // accepted. Anything faster was not typed by a person.
 //define('PORTAL_FORM_MIN_SECONDS', 5);
+
+// Failed logins allowed before login.php refuses for a while: per account,
+// per address (higher, since a NAT or a carrier shares one), the window both
+// are counted over in seconds, and the delay added to every failed attempt.
+// Only failures count and a successful login clears them.
+//define('PORTAL_LOGIN_LIMIT', 10);
+//define('PORTAL_LOGIN_IP_LIMIT', 30);
+//define('PORTAL_LOGIN_WINDOW', 900);
+//define('PORTAL_LOGIN_DELAY', 1.0);

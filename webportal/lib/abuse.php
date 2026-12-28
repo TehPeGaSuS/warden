@@ -62,42 +62,164 @@ function captcha_check(string $answer): bool
     return $ok;
 }
 
-function register_rate_file(): string
+/* ------------------------------------------------------------------ *
+ * Attempt counting
+ *
+ * One file per bucket under PORTAL_STATE_DIR, holding the timestamps
+ * still inside the window. Buckets are hashed, so the directory does not
+ * become a list of who did what from where.
+ * ------------------------------------------------------------------ */
+
+function rate_file(string $bucket): string
 {
-    // The address is hashed so the directory does not become a list of who
-    // has registered from where.
-    $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-    return portal_state_dir() . '/reg-' . hash('sha256', $ip);
+    return portal_state_dir() . '/' . hash('sha256', $bucket);
 }
 
-/** Reads the attempts still inside the window. */
-function register_attempts(): array
+/** The attempts in this bucket still inside $window seconds. */
+function rate_attempts(string $bucket, int $window): array
 {
-    $file = register_rate_file();
+    $file = rate_file($bucket);
     if (!is_file($file)) {
         return [];
     }
-    $cutoff = time() - register_window();
+    $cutoff = time() - $window;
     $stamps = array_map('intval', array_filter(explode("\n", (string)@file_get_contents($file))));
     return array_values(array_filter($stamps, static fn(int $t): bool => $t > $cutoff));
 }
 
-/** True while this address has attempts left. Does not record anything. */
+/** True while this bucket has attempts left. Records nothing. */
+function rate_ok(string $bucket, int $limit, int $window): bool
+{
+    return count(rate_attempts($bucket, $window)) < $limit;
+}
+
+/** Records one attempt in this bucket. */
+function rate_record(string $bucket, int $window): void
+{
+    $stamps = rate_attempts($bucket, $window);
+    $stamps[] = time();
+    $file = rate_file($bucket);
+    @file_put_contents($file, implode("\n", $stamps) . "\n", LOCK_EX);
+    @chmod($file, 0600);
+}
+
+/** Forgets a bucket, e.g. after the password finally was right. */
+function rate_clear(string $bucket): void
+{
+    @unlink(rate_file($bucket));
+}
+
+function client_ip(): string
+{
+    // Behind Cloudflare or any other proxy this is only right if the web
+    // server rewrites it (mod_remoteip / realip); see deploy/.
+    return $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+}
+
+/* ------------------------------------------------------------------ *
+ * Registration limit
+ * ------------------------------------------------------------------ */
+
+/** True while this address may still register. Records nothing. */
 function register_rate_ok(): bool
 {
-    return count(register_attempts()) < register_limit();
+    return rate_ok('reg|' . client_ip(), register_limit(), register_window());
 }
 
 /**
- * Records one attempt, successful or not: what is being limited is how
- * often an address can make Warden create an account or send mail.
+ * Records one registration attempt, successful or not: what is being
+ * limited is how often an address can make Warden create an account or
+ * send mail.
  */
 function register_rate_record(): void
 {
-    $stamps = register_attempts();
-    $stamps[] = time();
-    @file_put_contents(register_rate_file(), implode("\n", $stamps) . "\n", LOCK_EX);
-    @chmod(register_rate_file(), 0600);
+    rate_record('reg|' . client_ip(), register_window());
+}
+
+/* ------------------------------------------------------------------ *
+ * Login limit
+ *
+ * Counted two ways: by address, so one source cannot work through a list
+ * of accounts, and by account, so a spread-out attack cannot work through
+ * a list of passwords for one account. Only failures count, and a
+ * successful login forgets both, so normal use never meets the limit.
+ *
+ * Warden itself does not throttle warden.checkCredentials, so without
+ * this a password could be guessed at HTTP speed.
+ * ------------------------------------------------------------------ */
+
+/** Failures allowed for one account before it is refused for a while. */
+function login_limit(): int
+{
+    return defined('PORTAL_LOGIN_LIMIT') ? max(1, (int)PORTAL_LOGIN_LIMIT) : 10;
+}
+
+/**
+ * Failures allowed from one address. Higher than the per-account limit on
+ * purpose: a university, a mobile carrier or anything behind one NAT shares
+ * an address, and a handful of people mistyping passwords must not lock the
+ * rest out.
+ */
+function login_ip_limit(): int
+{
+    return defined('PORTAL_LOGIN_IP_LIMIT') ? max(1, (int)PORTAL_LOGIN_IP_LIMIT) : 30;
+}
+
+function login_window(): int
+{
+    return defined('PORTAL_LOGIN_WINDOW') ? max(60, (int)PORTAL_LOGIN_WINDOW) : 900;
+}
+
+/** The delay added to every failed login, to slow a guessing run down. */
+function login_failure_delay(): float
+{
+    return defined('PORTAL_LOGIN_DELAY') ? max(0, (float)PORTAL_LOGIN_DELAY) : 1.0;
+}
+
+/**
+ * Both buckets for a login attempt: the account (keyed on the lower-cased
+ * nick, since that is what was typed) and the address.
+ *
+ * @return array<string, int> bucket => its limit
+ */
+function login_buckets(string $nick): array
+{
+    return [
+        'login-nick|' . strtolower($nick) => login_limit(),
+        'login-ip|' . client_ip()         => login_ip_limit(),
+    ];
+}
+
+function login_rate_ok(string $nick): bool
+{
+    foreach (login_buckets($nick) as $bucket => $limit) {
+        if (!rate_ok($bucket, $limit, login_window())) {
+            return false;
+        }
+    }
+    return true;
+}
+
+function login_rate_record_failure(string $nick): void
+{
+    foreach (array_keys(login_buckets($nick)) as $bucket) {
+        rate_record($bucket, login_window());
+    }
+
+    // A wrong password always costs a moment, limit reached or not: it makes
+    // a guessing run slow long before it is refused outright.
+    $delay = login_failure_delay();
+    if ($delay > 0) {
+        usleep((int)($delay * 1000000));
+    }
+}
+
+/** Forgets both buckets once the password was right. */
+function login_rate_clear(string $nick): void
+{
+    foreach (array_keys(login_buckets($nick)) as $bucket) {
+        rate_clear($bucket);
+    }
 }
 
 /* ------------------------------------------------------------------ *
@@ -175,7 +297,7 @@ function render_captcha(): string
         . '<script src="https://js.hcaptcha.com/1/api.js" async defer></script>'
         . '<noscript>'
         . '<iframe src="https://hcaptcha.com/captcha/v1/' . $key . '/challenge?nojs=true"'
-        . ' height="422" width="302" style="border:0" title="hCaptcha"></iframe>'
+        . ' height="422" width="302" class="hcaptcha-frame" title="hCaptcha"></iframe>'
         . '<textarea name="h-captcha-response" rows="3" cols="40"'
         . ' placeholder="Paste the code the box above gives you"></textarea>'
         . '</noscript>';

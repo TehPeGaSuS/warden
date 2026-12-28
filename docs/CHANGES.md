@@ -10,6 +10,12 @@ Not released yet.
   hCaptcha with `PORTAL_HCAPTCHA_SITEKEY` and `PORTAL_HCAPTCHA_SECRET`), a
   hidden field and a minimum time on screen that bulk submissions fail, and a
   per-address limit. None of them needs JavaScript.
+* The web portal refuses logins for a while after repeated failures, counted
+  per account and (more loosely) per address, since Warden itself does not
+  limit how often a password may be checked over RPC.
+* The web portal's pages carry a Content-Security-Policy that allows no
+  scripts at all, along with the other security headers, and ask not to be
+  cached, since they show account details, memos and confirmation codes.
 
 ### Fixes:
 * The reply to an unknown command no longer repeats the parameters that came
