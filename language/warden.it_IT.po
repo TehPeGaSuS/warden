@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Warden\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 21:49+0100\n"
+"POT-Creation-Date: 2026-12-28 22:28+0100\n"
 "PO-Revision-Date: 2024-02-22 16:38+0000\n"
 "Last-Translator: Dragone2 <dragone2@risposteinformatiche.it>\n"
 "Language-Team: Italian\n"
@@ -1734,8 +1734,8 @@ msgstr "%s non ha nuovi memo."
 
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
-msgid "%s invited you to the group %s. To join it, type %s."
-msgstr "%s ti ha invitato nel gruppo %s. Per entrarci, digita %s."
+msgid "%s invited you to the group %s. To join it, type %s"
+msgstr "%s ti ha invitato nel gruppo %s. Per entrarci, digita %s"
 
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
@@ -6230,8 +6230,8 @@ msgstr "Membri"
 
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
-msgid "Members of %s with +v can now take the vhost %s with %s."
-msgstr "I membri di %s con +v possono ora prendere il vHost %s con %s."
+msgid "Members of %s with +v can now take the vhost %s with %s"
+msgstr "I membri di %s con +v possono ora prendere il vHost %s con %s"
 
 #: ../modules/memoserv/ms_read.cpp
 #, c-format
@@ -9643,8 +9643,8 @@ msgstr "Questo vHost non è consentito, scegline un altro."
 
 #: ../modules/groupserv/groupserv.cpp
 #, c-format
-msgid "This will drop the group %s and all its members' access. To confirm, type %s."
-msgstr "Questo eliminerà il gruppo %s e l'accesso di tutti i suoi membri. Per confermare, digita %s."
+msgid "This will drop the group %s and all its members' access. To confirm, type %s"
+msgstr "Questo eliminerà il gruppo %s e l'accesso di tutti i suoi membri. Per confermare, digita %s"
 
 #: ../modules/nickserv/ns_set_timezone.cpp
 #, c-format

@@ -44,8 +44,10 @@ release candidate 1 (1.0.2-rc1) on 2026-12-08.
   a warning.
 
 ### Fixes:
-* The notice that gives the registration confirmation code no longer ends in a
-  full stop, so a user copying the command does not pick the stop up with it.
+* Notices that end in a command for the user to copy (the registration
+  confirmation code, the GroupServ drop confirmation, group invitations and the
+  group vhost) no longer end in a full stop, so copying the command does not
+  pick the stop up with it.
 * Turning `SET TOPICHISTORY ON` on a channel with no topic no longer records a
   blank entry that could be restored over a real topic.
 * Accounts upgraded from Anope 2.0 data that had no registration date of their

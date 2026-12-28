@@ -451,7 +451,7 @@ public:
 
 		if (params.size() < 2)
 		{
-			source.Reply(_("This will drop the group \002%s\002 and all its members' access. To confirm, type \002%s\002."), g->name.c_str(),
+			source.Reply(_("This will drop the group \002%s\002 and all its members' access. To confirm, type \002%s\002"), g->name.c_str(),
 				source.service->GetQueryCommand("groupserv/drop", g->name + " " + Key(g)).c_str());
 			return;
 		}
@@ -871,7 +871,7 @@ public:
 		bool told = false;
 		for (auto *u : nc->users)
 		{
-			u->SendMessage(source.service, _("%s invited you to the group \002%s\002. To join it, type \002%s\002."), source.GetNick().c_str(), g->name.c_str(), joincmd.c_str());
+			u->SendMessage(source.service, _("%s invited you to the group \002%s\002. To join it, type \002%s\002"), source.GetNick().c_str(), g->name.c_str(), joincmd.c_str());
 			told = true;
 		}
 
@@ -1296,7 +1296,7 @@ public:
 			}
 			g->vhost = value;
 			Log(LOG_ADMIN, source, this) << "to set the vhost of " << g->name << " to " << value;
-			source.Reply(_("Members of \002%s\002 with +v can now take the vhost \002%s\002 with \002%s\002."), g->name.c_str(), value.c_str(),
+			source.Reply(_("Members of \002%s\002 with +v can now take the vhost \002%s\002 with \002%s\002"), g->name.c_str(), value.c_str(),
 				source.service->GetQueryCommand("groupserv/vhost", g->name).c_str());
 		}
 		else if (option == "GROUPNAME")
