@@ -214,6 +214,21 @@ Pages use Warden's logo (`public/assets/warden-logo.svg`) with the network name 
 
 `request-reset.php` and `resend-confirmation.php` always return the same generic success message regardless of whether the nick/email actually matched an account, so they can't be used to check which nicknames are registered or which email is on file for one.
 
+## Why PHP, and would a single binary be better?
+
+The portal is PHP because the web server you already run can serve it, and
+because an admin can edit a page without a toolchain. The cost is that it needs
+a web server, a PHP runtime and the file permissions above -- where `webcpanel`
+needed only a module block and a `ProxyPass`.
+
+A single static binary (Go, say) would restore that: one process on
+`127.0.0.1`, one proxy line, no PHP and no filesystem access for the web
+server. It is not planned, because it would mean maintaining the same 22 pages
+twice or dropping PHP outright, and nobody has asked for it yet. If the current
+setup is a problem on your network, say so in
+[discussion #10](https://github.com/TehPeGaSuS/warden/discussions/10) -- that
+is the thing that would change the decision.
+
 ## License
 
 GPL-2.0-only, as part of Warden. See docs/LICENSE.txt.
