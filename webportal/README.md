@@ -7,8 +7,8 @@ A PHP port of webcpanel, backed by Warden's JSON-RPC (`rpc_user` module) instead
 
 ## Setup
 
-1. `cp lib/config.example.php lib/config.php` and fill in `WARDEN_RPC_URL` (your `jsonrpc` module's httpd endpoint, e.g. `http://127.0.0.1:12345/jsonrpc`) and `WARDEN_RPC_TOKEN` (the raw, un-encoded token from your `token { token = "..."; }` block — `lib/rpc.php` base64-encodes it itself, since Warden's `CanExecute()` base64-decodes the `Authorization: Bearer` header before comparing).
-2. Serve `public/` as the webroot. Example vhosts are in `deploy/`: `deploy/apache.conf` (mod_php, no PHP-FPM needed — matches the pattern used elsewhere in this deployment) and `deploy/nginx.conf` (nginx has no in-process PHP handler like mod_php, so it always needs PHP-FPM/FastCGI regardless). `lib/` must **never** be web-accessible — `lib/.htaccess` denies it for Apache (only if `AllowOverride` permits it, which `deploy/apache.conf` also denies explicitly regardless), but **nginx does not read `.htaccess` at all** — `deploy/nginx.conf`'s `root` simply points at `public/` only, which is sufficient on its own as long as you never point `root` at the project root by mistake.
+1. In the installed copy (`<install dir>/data/webportal`), `cp lib/config.example.php lib/config.php` and fill in `WARDEN_RPC_URL` (your `jsonrpc` module's httpd endpoint, e.g. `http://127.0.0.1:12345/jsonrpc`) and `WARDEN_RPC_TOKEN` (the raw, un-encoded token from your `token { token = "..."; }` block — `lib/rpc.php` base64-encodes it itself, since Warden's `CanExecute()` base64-decodes the `Authorization: Bearer` header before comparing).
+2. Serve `public/` as the webroot (`<install dir>/data/webportal/public`; `make install` puts it there and replaces the code on upgrade, leaving your `config.php` alone). Example vhosts are in `deploy/`: `deploy/apache.conf` (mod_php, no PHP-FPM needed — matches the pattern used elsewhere in this deployment) and `deploy/nginx.conf` (nginx has no in-process PHP handler like mod_php, so it always needs PHP-FPM/FastCGI regardless). `lib/` must **never** be web-accessible — `lib/.htaccess` denies it for Apache (only if `AllowOverride` permits it, which `deploy/apache.conf` also denies explicitly regardless), but **nginx does not read `.htaccess` at all** — `deploy/nginx.conf`'s `root` simply points at `public/` only, which is sufficient on its own as long as you never point `root` at the project root by mistake.
 3. In Warden's `modules.conf`, load `jsonrpc` and `rpc_user` (it is commented out in the example; without it nothing works, and the anti-enumeration pages still say "sent" so it fails silently), and add a `token` block to the `jsonrpc` module. Optionally add `PORTAL_TITLE` to `config.php` for the network name next to the logo.
 3a. In `warden.conf`, set `weburl` in the `mail` block to the portal's address and leave webcpanel unloaded: registration, email change and password reset emails then carry a link to this portal's pages next to the IRC command.
 4. Serve everything over HTTPS. Sessions use `httponly`/`SameSite=Lax` cookies and mark them `secure` automatically when `$_SERVER['HTTPS']` is set (`lib/session.php`) — over plain HTTP the session cookie won't be marked secure, which is fine for local testing but never deploy the login panel without TLS in front of it.
@@ -49,21 +49,27 @@ What you will find suggested elsewhere, and should not use here, is
 directory to every local account on the machine. An ACL does the same job for
 one named user.
 
-With the portal at `/home/ircd/warden/webportal`, served as `www-data`:
+`make install` puts the portal in `<install dir>/data/webportal`, next to the
+rest of Warden -- serve it from there, not from the git checkout, so an upgrade
+is `make install` and nothing else. With Warden installed in `/home/ircd/warden`
+and served as `www-data`:
 
     # Traverse (x only -- not read) every directory on the way in. Nothing
-    # here lets www-data list these directories, only pass through them.
-    sudo setfacl -m u:www-data:x /home/ircd /home/ircd/warden /home/ircd/warden/webportal
+    # here lets www-data list these directories, only pass through them --
+    # which matters for data/, since that is also where the databases and
+    # backups live. Never give the web server r or R on data/ itself.
+    sudo setfacl -m u:www-data:x /home/ircd /home/ircd/warden \
+        /home/ircd/warden/data /home/ircd/warden/data/webportal
 
     # The webroot: read, and traverse directories (capital X does directories
     # only, so files do not become executable).
-    sudo setfacl -R -m u:www-data:rX /home/ircd/warden/webportal/public
-    sudo setfacl -R -d -m u:www-data:rX /home/ircd/warden/webportal/public
+    sudo setfacl -R -m u:www-data:rX /home/ircd/warden/data/webportal/public
+    sudo setfacl -R -d -m u:www-data:rX /home/ircd/warden/data/webportal/public
 
     # lib/ is read by PHP, never by the browser: the vhost denies it over
     # HTTP, which is a separate thing from filesystem access.
-    sudo setfacl -R -m u:www-data:rX /home/ircd/warden/webportal/lib
-    sudo setfacl -R -d -m u:www-data:rX /home/ircd/warden/webportal/lib
+    sudo setfacl -R -m u:www-data:rX /home/ircd/warden/data/webportal/lib
+    sudo setfacl -R -d -m u:www-data:rX /home/ircd/warden/data/webportal/lib
 
 The two `-d` lines set *default* ACLs, so files added later -- by a `git pull`,
 or a new page -- inherit the access instead of silently 404ing until someone
@@ -74,8 +80,8 @@ mode, it is not executable, and it does not need fixing.
 `config.php` holds the RPC token, so keep it off-limits to other local users
 and let only the web server read it:
 
-    sudo chmod 0640 /home/ircd/warden/webportal/lib/config.php
-    sudo setfacl -m u:www-data:r /home/ircd/warden/webportal/lib/config.php
+    sudo chmod 0640 /home/ircd/warden/data/webportal/lib/config.php
+    sudo setfacl -m u:www-data:r /home/ircd/warden/data/webportal/lib/config.php
 
 `PORTAL_STATE_DIR` is the one place the web server must be able to *write* --
 the registration and login counters live there, and without write access the
@@ -88,12 +94,12 @@ and reload. To check the result rather than assume it:
 
     # Does the web server user actually reach the files? This is the test
     # that matters -- the rest only explain a "no".
-    sudo -u www-data test -r /home/ircd/warden/webportal/public/index.php && echo webroot ok
-    sudo -u www-data test -r /home/ircd/warden/webportal/lib/config.php && echo config ok
+    sudo -u www-data test -r /home/ircd/warden/data/webportal/public/index.php && echo webroot ok
+    sudo -u www-data test -r /home/ircd/warden/data/webportal/lib/config.php && echo config ok
     sudo -u www-data test -w /var/lib/warden-portal && echo state dir ok
 
-    getfacl /home/ircd/warden/webportal/public
-    namei -l /home/ircd/warden/webportal/public/index.php
+    getfacl /home/ircd/warden/data/webportal/public
+    namei -l /home/ircd/warden/data/webportal/public/index.php
 
 A 403 on every page almost always means a missing `x` on one directory of the
 path. `namei -l` lists the mode of each component in order, which is where to

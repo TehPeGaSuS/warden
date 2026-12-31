@@ -4,6 +4,11 @@ Warden 1.1.0
 Not released yet.
 
 ### Enhancements:
+* `make install` now installs the web portal to `<install dir>/data/webportal`,
+  alongside the rest of Warden, so it is served from there rather than from a
+  git checkout and an upgrade is `make install` and nothing else. The code is
+  replaced on upgrade, like the modules and the translations; `lib/config.php`
+  is yours and is never installed over, only `lib/config.example.php` is.
 * The web portal has an end-to-end test harness (`webportal/tests/run.sh`),
   run by CI, which starts a throwaway Warden with no IRCd and checks that each
   page still understands the replies it parses. Rewording a notice in Warden
