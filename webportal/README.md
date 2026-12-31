@@ -21,17 +21,33 @@ or `apache` elsewhere, and PHP-FPM pools may use a different one again -- check
 that user cannot normally reach it at all: `/home/<user>` is usually `0750`, so
 even reading `public/index.php` fails with a 403 before PHP is ever involved.
 
-Two ways to fix it. Either **move the portal out of the home directory** --
-`/var/www/warden-portal` or `/srv/warden-portal`, owned by root with the web
-server's group -- which is what most admins expect to find and needs no extra
-packages, at the price of copying `public/` and `lib/` there again after every
-`git pull`; or **grant the web server user access where it already is**, with an
-ACL.
+**Grant the web server user access where the portal already is, with an ACL.**
+That is the recommended fix: it is a handful of commands, it keeps the portal
+inside the git checkout so `git pull` is the whole update, and it grants one
+named user exactly what it needs rather than opening the home directory to
+everybody.
 
-On Debian and Ubuntu that needs the `acl` package (`sudo apt install acl`;
-ext4, XFS and btrfs all support ACLs out of the box, no mount option needed).
-Other systems have their own equivalents -- `setfacl` is POSIX, so the commands
-below usually transfer, but the package name and the web server's user do not.
+On Debian and Ubuntu it needs the `acl` package (`sudo apt install acl`; ext4,
+XFS and btrfs all support ACLs out of the box, no mount option needed). Other
+systems have their own equivalents -- `setfacl` is POSIX, so the commands below
+usually transfer, but the package name and the web server's user do not. All of
+it assumes root, which anyone running IRC services already has.
+
+Two alternatives, if an ACL is not available or not wanted:
+
+* **Move the portal out of the home directory** -- `/var/www/warden-portal` or
+  `/srv/warden-portal`, owned by root with the web server's group. It is where
+  most admins expect to find a site and it needs no extra packages, but it is a
+  copy, so `public/` and `lib/` have to be synced there after every `git pull`.
+* **Run a PHP-FPM pool as the account that owns the files** (`user = ircd` in
+  the pool's `.conf`). PHP then opens them itself and the web server never
+  reads them at all -- see the commented-out block in `deploy/apache.conf`.
+  This does not work with mod_php, where PHP runs inside the web server.
+
+What you will find suggested elsewhere, and should not use here, is
+`chmod o+x /home/<user>`. It works, and it opens traversal of that home
+directory to every local account on the machine. An ACL does the same job for
+one named user.
 
 With the portal at `/home/ircd/warden/webportal`, served as `www-data`:
 
