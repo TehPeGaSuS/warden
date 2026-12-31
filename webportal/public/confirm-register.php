@@ -8,10 +8,10 @@
  *
  * Confirms a pending nickname registration.
  *
- * Requires the account to already exist (created via webcpanel or IRC
- * registration, NOT via this portal — warden.command's "source" parameter
- * can only ever name an EXISTING account; it cannot be used to create a
- * brand-new one). Once the account exists (even unconfirmed), calling
+ * Requires the account to already exist -- registered over IRC, or by
+ * register.php, which Warden allows because warden.command's "source" may
+ * name a nick that is valid but not yet registered (rpc_user.cpp). Once the
+ * account exists (even unconfirmed), calling
  * NickServ CONFIRM REGISTER as that account works over RPC because
  * CommandSource.nc gets set directly from the looked-up NickAlias, which
  * satisfies Command::Run()'s "AllowUnregistered() || nc" gate even though

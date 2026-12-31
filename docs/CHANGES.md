@@ -3,6 +3,17 @@ Warden 1.1.0
 
 Not released yet.
 
+The web portal replaces webcpanel in this release. It is new code: it has been
+run against a live network and has an end-to-end test suite, but it has not had
+the years of use webcpanel had, so expect rough edges -- please report anything
+you hit at https://github.com/TehPeGaSuS/warden/issues, with the page and what
+Warden replied. Two things to know before upgrading: it is served by your own
+web server rather than by Warden, so the deployment is different from
+webcpanel's (`webportal/README.md` and the wiki walk through it), and the
+`jsonrpc` token it uses needs `methods = "warden.checkCredentials
+warden.command"` or every login fails with "No authorization for method". If something in the portal blocks you,
+the IRC commands behind every page still work as they always have.
+
 ### Enhancements:
 * `make install` now installs the web portal to `<install dir>/data/webportal`,
   alongside the rest of Warden, so it is served from there rather than from a
@@ -27,6 +38,16 @@ Not released yet.
   cached, since they show account details, memos and confirmation codes.
 
 ### Changes:
+* The webcpanel module has been removed, as announced in 1.0.2. Its
+  replacement is the web portal in `webportal/`, which `make install` places in
+  `<install dir>/data/webportal`. Remove the webcpanel module block from
+  modules.conf as part of the upgrade: Warden still starts without it being
+  removed, but logs `Error while loading webcpanel: file does not exist` on
+  every start. If you used webcpanel's links in
+  confirmation emails, point `mail:weburl` at the portal in the same change --
+  with webcpanel gone, that address is where the links go. See
+  "Moving from webcpanel" in the wiki:
+  https://github.com/TehPeGaSuS/warden/wiki/Moving-from-webcpanel
 * Updated the vendored utfcpp library to v5.0.2.
 
 ### Fixes:

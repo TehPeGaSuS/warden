@@ -11,11 +11,12 @@
 
 #pragma once
 
-// Confirmation links for emails. The webcpanel module provides this service:
-// Create() stores a random token for a pending confirmation and returns the
-// link to put in the email, which opens a page with a Confirm button. Without
-// webcpanel, the links point at the pages of the web portal (webportal/ in
-// the source tree) under mail:weburl, carrying the nick and the code.
+// Confirmation links for emails. By default these point at the web portal's
+// confirmation pages (webportal/ in the source tree) under mail:weburl,
+// carrying the nick and the code; the page confirms only when the user
+// presses its Confirm button. A module may provide WebLink::Service to put
+// its own links in the emails instead -- which is what the webcpanel module
+// did before it was removed in 1.1.0.
 
 namespace WebLink
 {
@@ -40,9 +41,6 @@ namespace WebLink
 		// expiry seconds, replacing any earlier link of the same type for that
 		// account. Returns an empty string if links are not configured.
 		virtual Warden::string Create(Type type, const NickAlias *na, const Warden::string &code, time_t expiry) = 0;
-
-		// Removes every link of the given type for an account.
-		virtual void Revoke(Type type, const NickCore *nc) = 0;
 	};
 
 	// Percent-encodes a value for a URL query string.
@@ -72,8 +70,7 @@ namespace WebLink
 		if (service)
 			return service->Create(type, na, code, expiry);
 
-		// No webcpanel: link to the web portal's confirmation pages, which
-		// confirm only when the user presses a button there.
+		// Nothing provides the service: link to the web portal's pages.
 		auto weburl = Config->GetBlock("mail").Get<const Warden::string>("weburl");
 		while (!weburl.empty() && weburl[weburl.length() - 1] == '/')
 			weburl.erase(weburl.length() - 1);
