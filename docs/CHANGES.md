@@ -17,6 +17,9 @@ Not released yet.
   scripts at all, along with the other security headers, and ask not to be
   cached, since they show account details, memos and confirmation codes.
 
+### Changes:
+* Updated the vendored utfcpp library to v5.0.2.
+
 ### Fixes:
 * Fixed a crash in the line wrapper when a line had to be cut mid-word while
   formatting codes were open since the last space (anope/anope@346bed320).
