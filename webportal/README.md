@@ -9,9 +9,21 @@ A PHP port of webcpanel, backed by Warden's JSON-RPC (`rpc_user` module) instead
 
 1. In the installed copy (`<install dir>/data/webportal`), `cp lib/config.example.php lib/config.php` and fill in `WARDEN_RPC_URL` (your `jsonrpc` module's httpd endpoint, e.g. `http://127.0.0.1:12345/jsonrpc`) and `WARDEN_RPC_TOKEN` (the raw, un-encoded token from your `token { token = "..."; }` block — `lib/rpc.php` base64-encodes it itself, since Warden's `CanExecute()` base64-decodes the `Authorization: Bearer` header before comparing).
 2. Serve `public/` as the webroot (`<install dir>/data/webportal/public`; `make install` puts it there and replaces the code on upgrade, leaving your `config.php` alone). Example vhosts are in `deploy/`: `deploy/apache.conf` (mod_php, no PHP-FPM needed — matches the pattern used elsewhere in this deployment) and `deploy/nginx.conf` (nginx has no in-process PHP handler like mod_php, so it always needs PHP-FPM/FastCGI regardless). `lib/` must **never** be web-accessible — `lib/.htaccess` denies it for Apache (only if `AllowOverride` permits it, which `deploy/apache.conf` also denies explicitly regardless), but **nginx does not read `.htaccess` at all** — `deploy/nginx.conf`'s `root` simply points at `public/` only, which is sufficient on its own as long as you never point `root` at the project root by mistake.
-3. In Warden's `modules.conf`, load `jsonrpc` and `rpc_user` (it is commented out in the example; without it nothing works, and the anti-enumeration pages still say "sent" so it fails silently), and add a `token` block to the `jsonrpc` module. Optionally add `PORTAL_TITLE` to `config.php` for the network name next to the logo.
+3. In the `jsonrpc` module's `token` block, the `methods` line must allow the
+   two methods the portal calls: **`warden.checkCredentials`** (the login
+   password check) and **`warden.command`** (everything else -- every page
+   works by running a services command). The example config ships a read-only
+   list that allows neither, so following it gives
+   `No authorization for method: warden.checkCredentials` on login. The
+   minimum is `methods = "warden.checkCredentials warden.command"`. Note that
+   the same error is also what a *wrong token* produces -- `CanExecute()`
+   cannot tell the two apart -- so if the methods are right, check the token
+   value next. `warden.command` is a broad grant (it can run any services
+   command as any account), which is why `lib/config.php` must not be readable
+   by other local users and the RPC port must stay on localhost.
+4. In Warden's `modules.conf`, load `jsonrpc` and `rpc_user` (it is commented out in the example; without it nothing works, and the anti-enumeration pages still say "sent" so it fails silently), and add a `token` block to the `jsonrpc` module. Optionally add `PORTAL_TITLE` to `config.php` for the network name next to the logo.
 3a. In `warden.conf`, set `weburl` in the `mail` block to the portal's address and leave webcpanel unloaded: registration, email change and password reset emails then carry a link to this portal's pages next to the IRC command.
-4. Serve everything over HTTPS. Sessions use `httponly`/`SameSite=Lax` cookies and mark them `secure` automatically when `$_SERVER['HTTPS']` is set (`lib/session.php`) — over plain HTTP the session cookie won't be marked secure, which is fine for local testing but never deploy the login panel without TLS in front of it.
+5. Serve everything over HTTPS. Sessions use `httponly`/`SameSite=Lax` cookies and mark them `secure` automatically when `$_SERVER['HTTPS']` is set (`lib/session.php`) — over plain HTTP the session cookie won't be marked secure, which is fine for local testing but never deploy the login panel without TLS in front of it.
 
 ### File permissions
 

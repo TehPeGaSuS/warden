@@ -105,7 +105,11 @@ module
 	token
 	{
 		token = "${RPC_TOKEN}"
-		methods = "warden.*"
+		# Exactly what the portal calls, not warden.*: a page that starts
+		# using another method should fail here rather than work only
+		# because the test grants everything. The README documents this
+		# same pair as the minimum a real deployment needs.
+		methods = "warden.checkCredentials warden.command"
 	}
 }
 module { name = "rpc_user" }
