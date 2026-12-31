@@ -18,6 +18,8 @@ Not released yet.
   cached, since they show account details, memos and confirmation codes.
 
 ### Fixes:
+* Fixed a crash in the line wrapper when a line had to be cut mid-word while
+  formatting codes were open since the last space (anope/anope@346bed320).
 * The reply to an unknown command no longer repeats the parameters that came
   with it, so mistyping a command such as IDENTIFY does not quote the
   password back at the user. "Did you mean" now also works for a command sent

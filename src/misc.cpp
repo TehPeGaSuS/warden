@@ -572,7 +572,10 @@ bool LineWrapper::GetLine(Warden::string &out)
 			// rest of the word; with no space, the word is cut here and keeps it.
 			if (has_break)
 			{
-				for (const auto &uf : uncertain_formatting)
+				// toggle_formatting() appends to uncertain_formatting, which
+				// would invalidate the iterators of a loop over it.
+				const auto formatting_to_toggle = uncertain_formatting;
+				for (const auto &uf : formatting_to_toggle)
 					toggle_formatting(uf);
 			}
 
