@@ -30,6 +30,10 @@ Not released yet.
 * Updated the vendored utfcpp library to v5.0.2.
 
 ### Fixes:
+* The web portal's channel access page showed nothing at all on a channel
+  whose access entries belong to the FLAGS or XOP system: `ACCESS VIEW` hides
+  entries from other access systems unless `ALL` is given. It now asks for
+  every system.
 * The web portal's login form now carries a CSRF token, so a third party can
   no longer log somebody into an account they control.
 * The web portal no longer accepted a form submission with no CSRF token at

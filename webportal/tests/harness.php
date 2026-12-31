@@ -122,6 +122,7 @@ $user = 'ciowner';
 $other = 'cimember';
 $pass = 'harness-password-1';
 $chan = '#ciharness';
+$flagged = 'ciflagged';
 
 /** Registers and confirms an account, returning its reply lines. */
 function seed_account(string $nick, string $pass): array
@@ -147,6 +148,7 @@ check(
 );
 
 seed_account($other, $pass);
+seed_account($flagged, $pass);
 
 $reply = warden_rpc_command($user, 'ChanServ', ['REGISTER', $chan]);
 check(
@@ -156,6 +158,11 @@ check(
 );
 
 warden_rpc_command($user, 'ChanServ', ['ACCESS', $chan, 'ADD', $other, '5']);
+// A second entry owned by cs_flags, not cs_access. ACCESS VIEW hides entries
+// from other access systems unless ALL is given, so a channel migrated to
+// FLAGS used to show an empty access page; this entry is what proves the
+// page asks for every system.
+warden_rpc_command($user, 'ChanServ', ['FLAGS', $chan, 'MODIFY', $flagged, '+ov']);
 warden_rpc_command($other, 'MemoServ', ['SEND', $user, 'harness memo body']);
 warden_rpc_command($user, 'NickServ', ['CERT', 'ADD', str_repeat('ab', 32)]);
 
@@ -226,6 +233,11 @@ check('dashboard.php finds the settings NickServ INFO lists as "Options:"',
     . reply_detail('a line starting with "Options:"', warden_rpc_command($user, 'NickServ', ['INFO', $user, 'ALL'])));
 
 $res = http('/access.php?channel=' . urlencode($chan), null, $jar);
+check('access.php lists entries owned by another access system (FLAGS)',
+    (bool) preg_match('/<td>' . preg_quote($flagged, '/') . '<\/td>/', $res['body']),
+    reply_detail('a row for ' . $flagged . ', which ACCESS VIEW only shows with ALL',
+        warden_rpc_command($user, 'ChanServ', ['ACCESS', $chan, 'VIEW', '*', 'ALL'])));
+
 check('access.php parses the ChanServ ACCESS LIST table',
     (bool) preg_match('/<td>' . preg_quote($other, '/') . '<\/td>/', $res['body']),
     "expected: " . $other . " listed as an access entry (lib/layout.php table parser)\n"

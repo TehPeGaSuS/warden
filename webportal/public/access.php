@@ -43,7 +43,13 @@ $listHtml = '';
 if ($channel !== '') {
     try {
         // VIEW also gives who added each entry and when it was last used.
-        $list = warden_rpc_command($nick, 'ChanServ', ['ACCESS', $channel, 'VIEW']);
+        //
+        // The mask and ALL are both required: ACCESS VIEW hides entries that
+        // belong to another access system (cs_access.cpp checks
+        // provider->name != "access/access"), so on a channel whose entries
+        // were added with FLAGS or XOP a bare VIEW lists nothing at all. ALL
+        // must be the fourth parameter, hence the "*" mask in front of it.
+        $list = warden_rpc_command($nick, 'ChanServ', ['ACCESS', $channel, 'VIEW', '*', 'ALL']);
         $rows = parse_list_rows($list);
         if (!$rows) {
             $listHtml = '<p class="note">' . htmlspecialchars(implode(' ', $list)) . '</p>';
