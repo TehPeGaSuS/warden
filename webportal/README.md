@@ -13,6 +13,84 @@ A PHP port of webcpanel, backed by Warden's JSON-RPC (`rpc_user` module) instead
 3a. In `warden.conf`, set `weburl` in the `mail` block to the portal's address and leave webcpanel unloaded: registration, email change and password reset emails then carry a link to this portal's pages next to the IRC command.
 4. Serve everything over HTTPS. Sessions use `httponly`/`SameSite=Lax` cookies and mark them `secure` automatically when `$_SERVER['HTTPS']` is set (`lib/session.php`) — over plain HTTP the session cookie won't be marked secure, which is fine for local testing but never deploy the login panel without TLS in front of it.
 
+### File permissions
+
+The web server runs as its own user (`www-data` on Debian and Ubuntu; `nginx`
+or `apache` elsewhere, and PHP-FPM pools may use a different one again -- check
+`user` in your pool's `.conf`). If the portal lives under a home directory,
+that user cannot normally reach it at all: `/home/<user>` is usually `0750`, so
+even reading `public/index.php` fails with a 403 before PHP is ever involved.
+
+Two ways to fix it. Either **move the portal out of the home directory** --
+`/var/www/warden-portal` or `/srv/warden-portal`, owned by root with the web
+server's group -- which is what most admins expect to find and needs no extra
+packages, at the price of copying `public/` and `lib/` there again after every
+`git pull`; or **grant the web server user access where it already is**, with an
+ACL.
+
+On Debian and Ubuntu that needs the `acl` package (`sudo apt install acl`;
+ext4, XFS and btrfs all support ACLs out of the box, no mount option needed).
+Other systems have their own equivalents -- `setfacl` is POSIX, so the commands
+below usually transfer, but the package name and the web server's user do not.
+
+With the portal at `/home/ircd/warden/webportal`, served as `www-data`:
+
+    # Traverse (x only -- not read) every directory on the way in. Nothing
+    # here lets www-data list these directories, only pass through them.
+    sudo setfacl -m u:www-data:x /home/ircd /home/ircd/warden /home/ircd/warden/webportal
+
+    # The webroot: read, and traverse directories (capital X does directories
+    # only, so files do not become executable).
+    sudo setfacl -R -m u:www-data:rX /home/ircd/warden/webportal/public
+    sudo setfacl -R -d -m u:www-data:rX /home/ircd/warden/webportal/public
+
+    # lib/ is read by PHP, never by the browser: the vhost denies it over
+    # HTTP, which is a separate thing from filesystem access.
+    sudo setfacl -R -m u:www-data:rX /home/ircd/warden/webportal/lib
+    sudo setfacl -R -d -m u:www-data:rX /home/ircd/warden/webportal/lib
+
+The two `-d` lines set *default* ACLs, so files added later -- by a `git pull`,
+or a new page -- inherit the access instead of silently 404ing until someone
+re-runs `setfacl`. An inherited file shows as `user:www-data:r-x` with
+`#effective:r--` in `getfacl`: that is the default entry meeting the file's own
+mode, it is not executable, and it does not need fixing.
+
+`config.php` holds the RPC token, so keep it off-limits to other local users
+and let only the web server read it:
+
+    sudo chmod 0640 /home/ircd/warden/webportal/lib/config.php
+    sudo setfacl -m u:www-data:r /home/ircd/warden/webportal/lib/config.php
+
+`PORTAL_STATE_DIR` is the one place the web server must be able to *write* --
+the registration and login counters live there, and without write access the
+limits silently stop persisting, so every attempt looks like the first:
+
+    sudo install -d -o www-data -g www-data -m 0750 /var/lib/warden-portal
+
+Then set `DocumentRoot` (Apache) or `root` (nginx) to the `public/` directory
+and reload. To check the result rather than assume it:
+
+    # Does the web server user actually reach the files? This is the test
+    # that matters -- the rest only explain a "no".
+    sudo -u www-data test -r /home/ircd/warden/webportal/public/index.php && echo webroot ok
+    sudo -u www-data test -r /home/ircd/warden/webportal/lib/config.php && echo config ok
+    sudo -u www-data test -w /var/lib/warden-portal && echo state dir ok
+
+    getfacl /home/ircd/warden/webportal/public
+    namei -l /home/ircd/warden/webportal/public/index.php
+
+A 403 on every page almost always means a missing `x` on one directory of the
+path. `namei -l` lists the mode of each component in order, which is where to
+look -- but note it shows only the mode bits, not ACLs, so a directory you have
+granted access to still prints `drwxr-x---`. `ls -ld` marks ACLs with a
+trailing `+`, and `getfacl` shows the entries themselves. A 403 on `assets/`
+alone means the `-R` was left off.
+
+Both deployments keep `lib/` unreachable over HTTP (`deploy/apache.conf` denies
+it, `deploy/nginx.conf` simply never points `root` at the project root). The
+ACLs above do not change that: they grant the web server *process* access to
+read the PHP it includes, which is not the same as serving it.
+
 ### Behind Cloudflare
 
 If the domain is proxied through Cloudflare, `$_SERVER['REMOTE_ADDR']` (and your Apache/nginx access logs) will otherwise show Cloudflare's edge IP for every visitor instead of their real IP. `deploy/fetch-cloudflare-ips.sh` fetches Cloudflare's current IPv4/IPv6 ranges (`cloudflare.com/ips-v4`/`ips-v6`) and generates `deploy/cloudflare-apache.conf` (`mod_remoteip`, needs `a2enmod remoteip`) and `deploy/cloudflare-nginx.conf` (`ngx_http_realip_module`, built into most distro nginx packages) — both trust only Cloudflare's ranges as proxies and read the real IP from the `CF-Connecting-IP` header. `Include`/`include` the generated file from the matching vhost (commented-out line already in both `deploy/apache.conf` and `deploy/nginx.conf`). The generated files aren't committed (Cloudflare's ranges do change occasionally) — re-run the script periodically, e.g. via a weekly cron job, and reload the webserver after.
