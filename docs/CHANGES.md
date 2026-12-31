@@ -1,7 +1,7 @@
 Warden 1.1.0
 ============
 
-Not released yet.
+Release candidate 1 (1.1.0-rc1) released on 2026-12-31.
 
 The web portal replaces webcpanel in this release. It is new code: it has been
 run against a live network and has an end-to-end test suite, but it has not had
@@ -11,8 +11,9 @@ Warden replied. Two things to know before upgrading: it is served by your own
 web server rather than by Warden, so the deployment is different from
 webcpanel's (`webportal/README.md` and the wiki walk through it), and the
 `jsonrpc` token it uses needs `methods = "warden.checkCredentials
-warden.command"` or every login fails with "No authorization for method". If something in the portal blocks you,
-the IRC commands behind every page still work as they always have.
+warden.command"` or every login fails with "No authorization for method". If
+something in the portal blocks you, the IRC commands behind every page still
+work as they always have.
 
 ### Enhancements:
 * `make install` now installs the web portal to `<install dir>/data/webportal`,
