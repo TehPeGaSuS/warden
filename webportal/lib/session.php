@@ -73,8 +73,14 @@ function csrf_token(): string
 function csrf_check(): void
 {
     session_boot();
+    $expected = $_SESSION['csrf'] ?? '';
     $token = $_POST['csrf'] ?? '';
-    if (!hash_equals($_SESSION['csrf'] ?? '', $token)) {
+
+    // An empty expected token must never match an absent one: a visitor with
+    // no session yet (or one that has not rendered a form) would otherwise
+    // have every POST accepted, which is the case that matters most for
+    // login.php, where there is nothing else to establish a session first.
+    if ($expected === '' || !is_string($token) || !hash_equals($expected, $token)) {
         http_response_code(400);
         exit('Invalid or expired form submission, please go back and try again.');
     }

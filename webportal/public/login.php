@@ -11,6 +11,11 @@ if (current_nick() !== null) {
 $error = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Logging in is a state change like any other: without this, a third
+    // party can submit this form and log somebody into an account they
+    // control, so that whatever the victim does next happens there.
+    csrf_check();
+
     $nick = trim($_POST['nick'] ?? '');
     $password = (string)($_POST['password'] ?? '');
 
@@ -45,8 +50,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $errorHtml = $error ? '<p class="error">' . htmlspecialchars($error) . '</p>' : '';
+$csrf = htmlspecialchars(csrf_token());
 render_page('Log in', $errorHtml . <<<HTML
 <form method="post" action="login.php">
+    <input type="hidden" name="csrf" value="{$csrf}">
     <label>Nickname: <input type="text" name="nick" required autofocus></label>
     <label>Password: <input type="password" name="password" required></label>
     <button type="submit">Log in</button>

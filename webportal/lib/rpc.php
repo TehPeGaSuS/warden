@@ -21,14 +21,16 @@ class WardenRpcException extends Exception
 }
 
 /**
- * Calls warden.command as the given (already-existing) account nick, or as
- * an anonymous/unregistered client if $sourceNick is empty.
+ * Calls warden.command as the given nick, or as an anonymous client if
+ * $sourceNick is empty.
  *
- * @param string $sourceNick The nick whose account the command should run
- *                            as. Must already be a registered account, or
- *                            empty. NEVER pass a not-yet-registered nick
- *                            here expecting it to bootstrap a registration
- *                            — Warden will reject it with -32099.
+ * @param string $sourceNick The nick to run the command as, or empty for an
+ *                            anonymous client. A nick that is not registered
+ *                            yet runs the command as that nick with no
+ *                            account, like an unidentified user, which is how
+ *                            public/register.php calls NickServ REGISTER.
+ *                            Warden answers -32099 only for a nick it would
+ *                            not accept at all, or an unknown account id.
  * @param string $service    e.g. "NickServ"
  * @param array  $args       Command name + params, e.g. ["CONFIRM", "REGISTER", $code]
  * @return array The array of reply lines from Warden.

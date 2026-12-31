@@ -165,20 +165,27 @@ $jar = $work . '/cookies.txt';
 
 $res = http('/login.php', null, $jar);
 check('login.php renders',
-    $res['status'] === 200 && str_contains($res['body'], 'name="password"'),
-    'expected: HTTP 200 with a login form' . "\n" . 'got: HTTP ' . $res['status']);
+    $res['status'] === 200 && str_contains($res['body'], 'name="password"')
+        && str_contains($res['body'], 'name="csrf"'),
+    'expected: HTTP 200 with a login form carrying a CSRF token' . "\n" . 'got: HTTP ' . $res['status']);
 
 check('pages send a Content-Security-Policy that allows no scripts',
     (bool) preg_match('/^content-security-policy:.*script-src/mi', $res['headers'])
         || (bool) preg_match("/^content-security-policy:.*default-src 'none'/mi", $res['headers']),
     "expected: a Content-Security-Policy header\ngot headers:\n" . rtrim($res['headers']));
 
-$res = http('/login.php', ['nick' => $user, 'password' => 'wrong-password'], $jar);
+$bare = http('/login.php', ['nick' => $user, 'password' => $pass], $work . '/cookies-bare.txt');
+check('a login posted without a CSRF token is refused',
+    $bare['status'] === 400,
+    "expected: HTTP 400 from csrf_check()\ngot: HTTP " . $bare['status'] . "\n" . substr(text($bare['body']), 0, 200));
+
+$res = http('/login.php', ['csrf' => csrf($res['body']), 'nick' => $user, 'password' => 'wrong-password'], $jar);
 check('a wrong password is refused',
     stripos(text($res['body']), 'incorrect') !== false,
     "expected: an \"incorrect password\" message\ngot: " . substr(text($res['body']), 0, 400));
 
-$res = http('/login.php', ['nick' => $user, 'password' => $pass], $jar);
+$res = http('/login.php', null, $jar);
+$res = http('/login.php', ['csrf' => csrf($res['body']), 'nick' => $user, 'password' => $pass], $jar);
 if (!check('the right password logs in',
         $res['status'] === 302,
         "expected: HTTP 302 to the dashboard\ngot: HTTP " . $res['status'] . "\n" . substr(text($res['body']), 0, 400))) {

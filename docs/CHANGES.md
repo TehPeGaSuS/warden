@@ -25,6 +25,11 @@ Not released yet.
 * Updated the vendored utfcpp library to v5.0.2.
 
 ### Fixes:
+* The web portal's login form now carries a CSRF token, so a third party can
+  no longer log somebody into an account they control.
+* The web portal no longer accepted a form submission with no CSRF token at
+  all from a visitor whose session had not issued one yet, because an empty
+  expected token compared equal to an absent one.
 * Fixed a crash in the line wrapper when a line had to be cut mid-word while
   formatting codes were open since the last space (anope/anope@346bed320).
 * The reply to an unknown command no longer repeats the parameters that came
