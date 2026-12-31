@@ -4,6 +4,10 @@ Warden 1.1.0
 Not released yet.
 
 ### Enhancements:
+* The web portal has an end-to-end test harness (`webportal/tests/run.sh`),
+  run by CI, which starts a throwaway Warden with no IRCd and checks that each
+  page still understands the replies it parses. Rewording a notice in Warden
+  used to break a page silently.
 * The web portal can register new accounts (`register.php`), the last thing
   webcpanel could do that it could not. It is the only page that acts for a
   nick nobody has logged in as, so it has a captcha (an arithmetic question, or

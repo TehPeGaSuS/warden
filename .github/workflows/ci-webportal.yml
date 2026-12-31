@@ -4,12 +4,20 @@ on:
     paths:
       - 'webportal/**'
       - '.github/workflows/ci-webportal.yml'
+      - 'data/*.example.conf'
+      - 'include/**'
+      - 'modules/**'
+      - 'src/**'
   push:
     branches:
       - '**'
     paths:
       - 'webportal/**'
       - '.github/workflows/ci-webportal.yml'
+      - 'data/*.example.conf'
+      - 'include/**'
+      - 'modules/**'
+      - 'src/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,3 +31,26 @@ jobs:
         run: |-
           php --version
           find webportal -name '*.php' -print0 | xargs -0 -n1 php -l
+
+  harness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install the build dependencies
+        run: |-
+          sudo apt-get install --update build-essential cmake ninja-build --assume-yes
+
+      - name: Build Warden
+        run: |-
+          cmake \
+              -B "${{ github.workspace }}/build" \
+              -D "CMAKE_UNITY_BUILD=ON" \
+              -D "CMAKE_UNITY_BUILD_BATCH_SIZE=0" \
+              -D "INSTDIR=$HOME/warden" \
+              -G "Ninja" \
+              -S "${{ github.workspace }}"
+          ninja -C "${{ github.workspace }}/build"
+
+      - name: Check that the portal still understands Warden's replies
+        run: webportal/tests/run.sh
